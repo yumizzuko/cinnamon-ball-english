@@ -78,9 +78,9 @@ fits its box before it can be merged ! ໒꒰ྀིᵔ ᵕ ᵔ ꒱ྀི১
 
 ## where the translation comes from 🍪
 
-the Japanese was read straight out of the game — the Shift-JIS strings in ARM9,
-the `commentNN.csv` friend messages and the text painted into the help pages —
-and translated by the AI agent from its own knowledge of Japanese. no
+the Japanese was read straight off the game's own artwork — this game stores no
+text strings at all, every menu word, card and story page is a picture — and
+translated by the AI agent from its own knowledge of Japanese. no
 machine-translation service, no pre-existing fan translation and no script dump
 from elsewhere was used, and no online dictionary was queried while writing it:
 the readings come from the model's trained language knowledge, with the game's
@@ -96,9 +96,16 @@ lines that read stiffly before they went into the build 🧸ྀི
 everything needed is in this repository — the build is reproducible from the
 retail Japanese ROM, which is *not* included.
 
+```bash
+pip install pillow ndspy
+awk '/^  python tools\//{print} /^      --set/{print}' BUILD.txt | sed 's/^  //' | bash
 ```
-python tools/...        # see BUILD.txt for the exact list of steps
-```
+
+the first line installs the two libraries; the second replays `BUILD.txt` —
+every painting step, then the one `tools/nds_repack.py` call that writes each
+finished texture back into the ROM. it prints the original and the new sha256
+at the end, and the expected result is
+`033dbf9d9386ad0554f7a48f234fac44e3c6cb7fefe3d91394ce0adee170e10c`.
 
 `BUILD.txt` is the full record: the tool chain, every `--set` that patches a
 texture, the fonts used, why each screen was repainted the way it was, and the
@@ -110,18 +117,18 @@ root. The patch step itself is `tools/nds_repack.py`.
 
 ## credits 🍪
 
-**yumizzuko (me)** — also known as yamizzuko, yumi, yami and yamzz — project lead: text hunting, testing in melonDS, English editing
-and proof-reading (wording, syntax and a smoother read), translation decisions,
-and every graphical change. Each label, button, banner, stamp, member
-card and help page whose text is baked into the game's images was repainted by
-hand in **IbisPaint**.
+**yumizzuko (me)** — also known as yamizzuko, yumi, yami and yamzz — project lead: playtesting in melonDS and reporting every screen that still looked wrong,
+translation decisions and proof-reading (wording, syntax and a smoother read), and
+the opening, demo and stage-select pages, retranslated and repainted by hand in
+an image editor. every other label, banner, card and button was painted into the
+game's pictures by the build.
 
 **Buffy, the Codebuff AI agent** — everything else: the reverse engineering, all
 of the code, the English text, the build and this documentation, written with
 free tools available online.
 
-the build stands on other people's work — ndspy, Pillow, xdelta3, dsd, Capstone,
-Python, melonDS and IbisPaint are credited with their authors and licenses in
+the build stands on other people's work — ndspy, Pillow, xdelta3, dsd, Python,
+melonDS and the two fonts are credited with their authors and licenses in
 [`CREDITS.md`](CREDITS.md), together with the game's copyright notice.
 
 - *Cinnamoroll - Cinnamon Ball: Kurukuru Sweets Paradise* © SANRIO / Rocket
