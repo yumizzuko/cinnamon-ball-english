@@ -1,4 +1,4 @@
-# 🍪 Cinnamoroll - Cinnamon Ball: Kurukuru Sweets / シナモロール くるくるスイーツパラダイス — English fan translation 🍪 #
+# 🍪 Cinnamoroll - Cinnamon Ball: Kurukuru Sweets / シナモロール くるくるスイーツパラダイス — English fan translation 🍪
 
 an English translation of **Cinnamoroll - Cinnamon Ball: Kurukuru Sweets
 Paradise** (シナモロール くるくるスイーツパラダイス), a Japan-only DS game. it is
@@ -40,20 +40,12 @@ cinnamon_ball_english.xdelta     xdelta3 patch (494 KB)
 
 every screen a player reads, except the credits:
 
-  | Area | State |
+| Area | State |
 |---|---|
-| **menus** — title prompt, main menu, story-mode bookmarks and save rows, the
-  stage-select sheet, the difficulty words, the sweets album and all 100 sweet
-  names, the colouring-book titles, the "coming soon" stage thumbnail, the
-  pause and continue menus, pills and buttons. | translated |
-| **story** — the opening and demo pages, the story pages for all ten stages
-  (twelve pages in all), the stage names and the closing card (**THE END**).
-- **results** — the score page, the **HI-SCORE!** banner, the items & friends
-  card, the stage-clear and "got sweet!" banners. | translated |
-| **results** — the score page, the **HI-SCORE!** banner, the items & friends
-  card, the stage-clear and "got sweet!" banners. | translated |
-| **in game** — the score strip, the score popup tag (**COMP!**), the
-  mini-game score card and its CLEAR label, the mic hint. | translated |
+| **menus** — title prompt, main menu, story-mode bookmarks and save rows, the stage-select sheet, the difficulty words, the sweets album and all 100 sweet names, the colouring-book titles, the "coming soon" stage thumbnail, the pause and continue menus, pills and buttons. | translated |
+| **story** — the opening and demo pages, the story pages for all ten stages (twelve pages in all), the stage names and the closing card (**THE END**). | translated |
+| **results** — the score page, the **HI-SCORE!** banner, the items & friends card, the stage-clear and "got sweet!" banners. | translated |
+| **in game** — the score strip, the score popup tag (**COMP!**), the mini-game score card and its CLEAR label, the mic hint. | translated |
 | and probably other stuff | _still gotta figure it out_ |
 
 deliberately **not** translated: the title logo stays in Japanese, and the
@@ -62,6 +54,7 @@ credits pages are still being worked on. see [STATUS.md](STATUS.md).
 ## what isn't translated yet / known bugs (that i know of) 🍪
 
 | Area | State |
+|---|---|
 | credits at the end of the game | in progress |
 
 ## what remains and will remain unchanged 🍪
