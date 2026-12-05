@@ -1,4 +1,4 @@
-# 🍪 Cinnamoroll - Cinnamon Ball: Kurukuru Sweets / シナモロール くるくるスイーツパラダイス — English fan translation 🍪
+# 🍪 Cinnamoroll - Cinnamon Ball: Kurukuru Sweets paradise / シナモロール くるくるスイーツパラダイス — English fan translation 🍪
 
 an English translation of **Cinnamoroll - Cinnamon Ball: Kurukuru Sweets
 Paradise** (シナモロール くるくるスイーツパラダイス), a Japan-only DS game. it is
