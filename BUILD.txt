@@ -1,0 +1,819 @@
+BUILD - which PNGs to edit, in what order, and how the demo is assembled
+=======================================================================
+
+21 distinct textures, 256-wide menu/event art, no fonts anywhere: every word is
+painted pixels, so whatever you draw is exactly what appears on the DS.
+
+
+EDIT ORDER (game flow, smallest risk first)
+-------------------------------------------
+  1  02_buttons          the four footer prompt pills, used on every screen
+  2  03_title           title / opening
+  3  04_main_menu       main menu (biggest job: the button sheet)
+  4  05_story_select    story mode: board, rows, decor, word sheet (+ difficulty popup)
+  5  07_stage_open      the rule card and the stage-start banner
+  6  06_tutorial        the "controls" help card
+
+  Shortcuts that work fine: 02 and 07 have the least text and prove the pipeline
+  end to end (rebuild, boot, look) before you invest in 04's button sheet.
+
+
+WHERE EACH ONE IS
+-----------------
+  dump in translate/ (archive)              ROM texture                     on screen
+  ---------------------------------------   -----------------------------   ------------------------------
+  02_buttons/hm_go_o.png         40x16      menu/hm_go_o.tex                (A) prompt, bottom-right footer
+  02_buttons/hm_back_o.png       40x16      menu/hm_back_o.tex              (B) prompt, bottom-left footer
+  02_buttons/hm_select_o.png     40x16      menu/hm_select_o.tex            (+)/A prompt, footer
+  02_buttons/hm_new_o.png        96x32      menu/hm_new_o.tex               "NEW!" flashes, menu/story list
+  03_title/screenshot_logo.png  256x192     menu/ti_02.tex                  logo, TOP screen (also 04)
+  03_title/title_logo_white_bg.png 256x192  menu/st_title.tex               logo art on white
+  03_title/start_prompt.png     256x192     menu/ti_03.tex                  touch-to-start, BOTTOM screen
+  03_title/garden_bg_copyright.png 256x192  menu/ti_01.tex                  garden bg + copyright line, BOTTOM
+  04_main_menu/01_sky_bg.png    256x192     menu/ti_00.tex                  rainbow sky, TOP background
+  04_main_menu/03_polka_bg.png  256x192     menu/hm_00.tex                  pink polka page, BOTTOM background
+  04_main_menu/04_buttons.png   256x256     menu/hm_01.tex                  all six menu buttons, BOTTOM
+  05_story_select/01_board.png  256x192     menu/ds_00.tex                  sign board + characters, TOP
+  05_story_select/02_bookmark_rows.png 256x192  menu/ds_01.tex               three story rows, BOTTOM
+  05_story_select/03_bookmark_decor.png 128x256  menu/ds_01o.tex             arrows, row ends, popup triangles
+  05_story_select/04_word_atlas.png 256x256 menu/ds_03.tex                  word sheet + the difficulty box
+  06_tutorial/01_tutorial_panel.png 256x192 pinball/event/ev_tutorial.tex   controls card, TOP
+  07_stage_open/01_rule_card.png 256x192    pinball/event/ev_st0001rule.tex stage rule card, TOP
+  07_stage_open/02_stage_start.png 256x128  pinball/event/ev_st0001start.tex stage banner + START!, TOP
+
+  The translate/ paths are the original dumps, kept for reference; the build
+  does not read them. It reads the flat PNGs in "translated images\" (see
+  CURRENT BUILD). To translate one of the 21, save the finished picture there
+  under the same plain file name and add its --set line.
+
+  The last three are tilemap screens: edit the 256-wide picture and rebuild
+
+
+FOUR TEXTURES APPEAR IN MORE THAN ONE FOLDER
+--------------------------------------------
+  menu/hm_go_o.tex     02_buttons/hm_go_o.png      = 04_main_menu/06_prompt_go.png
+                                                   = 05_story_select/06_prompt_start.png
+  menu/hm_back_o.tex   02_buttons/hm_back_o.png    = 05_story_select/05_prompt_back.png
+  menu/hm_select_o.tex 02_buttons/hm_select_o.png  = 04_main_menu/05_prompt_select.png
+  menu/ti_02.tex       03_title/screenshot_logo.png = 04_main_menu/02_logo.png
+
+  These are byte-identical copies of ONE ROM texture, not four variants: the
+  same pill shows on every screen. Patch the texture once (its line is in
+  CURRENT BUILD) and leave the other translate/ copies as they are.
+  Each texture is patched once per run: if two lines name the same texture, the
+  second one prints "already patched ... skipping" and is ignored, so the
+  FIRST line wins, not the last. Keep one line per texture (as in CURRENT
+  BUILD below) and there is nothing to think about.
+
+
+RULES THAT APPLY TO EVERY FILE
+------------------------------
+  * palette index 0 is transparent. The dumps keep the game's real palette and
+    store index 0 as a flat matte colour; do not paint over that colour.
+  * keep each canvas exactly the size it is. No cropping, no scaling.
+  * 256 colours per texture. Colours the palette lacks snap to the nearest
+    entry, so keep to the palette in the *_x3_preview.png images.
+  * save as PNG (JPEG is lossy).
+  * paint over text with the surrounding background colour - never over frames,
+    borders or icons you want to keep.
+
+
+CURRENT BUILD - the only build command
+--------------------------------------
+Run from the project root. %d small fix-up scripts must run first, then the
+builder patches 187 textures (144 plain --set, 43 tile-atlas screens with
+--set-tiles); the rest keep their retail art.
+
+  python tools/fix_pills.py
+  python tools/fix_buttons.py
+  python tools/fix_word_atlas.py
+  python tools/paint_stage_names.py
+  python tools/paint_sweet_names.py
+  python tools/paint_sweets_get.py
+  python tools/paint_stage_clear.py
+  python tools/paint_unlock_messages.py
+  python tools/paint_highscore.py
+  python tools/paint_coming_soon.py
+  python tools/paint_nu_obj.py
+  python tools/paint_minigame_clear.py
+  python tools/paint_blow_hint.py
+  python tools/paint_pause_menu.py
+  python tools/paint_story_cards.py
+  python tools/paint_mult_cards.py
+  python tools/paint_event_cards.py
+  python tools/paint_last_text.py
+  python tools/paint_stage_cards.py
+  python tools/paint_score_label.py
+  python tools/paint_colouring_titles.py
+  python tools/nds_repack.py --out "cinnamon_ball_english.nds" --title "ENGLISH DEMO"\
+      --set menu/hm_go_o.tex=build/pills_fixed/hm_go_o.png\
+      --set menu/hm_back_o.tex=build/pills_fixed/hm_back_o.png\
+      --set menu/hm_select_o.tex=build/pills_fixed/hm_select_o.png\
+      --set menu/hm_01.tex=build/buttons_fixed/04_buttons.png\
+      --set menu/ds_00.tex="translated images/01_board.png"\
+      --set menu/ds_01.tex="translated images/02_bookmark_rows.png"\
+      --set menu/ds_03.tex=build/word_atlas/04_word_atlas.png\
+      --set "menu/ti_03.tex=translated images/start_prompt.png"\
+      --set "menu/opening_txt0.tex=translated images/opening_txt0.png"\
+      --set "menu/demo_txt0.tex=translated images/demo_txt0.png"\
+      --set "menu/re_unlock.tex=translated images/story mode/screens/09_unlock_messages.png"\
+
+      --set "menu/re_highscore_o.tex=build/words/re_highscore.png"\
+      --set "menu/nm_thumb99.tex=build/words/nm_thumb99.png"\
+      --set-linear "menu/nu_obj.tex=build/words/nu_obj.png"\
+      --set "pinball/score/minigamescore.tex=build/words/minigamescore.png"\
+      --set "menu/hb_03.tex=translated images/story mode/screens/10_stage_names.png"\
+      --set "menu/ss_03.tex=translated images/ss_03.png"\
+      --set-linear "menu/st_oshimai.tex=build/words/st_oshimai.png"\
+      --set "pinball/score/popupscore.tex=build/words/popupscore.png"\
+      --set "menu/nm_03.tex=translated images/colouring_titles.png"\
+      --set "pinball/effect/effect_foofoo.tex=translated images/story mode/screens/11_blow_hint.png"\
+      --set "menu/re_00.tex=translated images/story mode/screens/06_score_page.png"\
+      --set "pinball/score/score.tex=build/hud/score.png"\
+      --set "menu/fg_00.tex=TRANSLATION_TODO/easy/menu_fg_00/fg_00_translated.png" \
+      --set "menu/fg_00__.tex=TRANSLATION_TODO/easy/menu_fg_00__/fg_00__translated.png" \
+      --set "menu/hb_00.tex=TRANSLATION_TODO/easy/menu_hb_00/hb_00_translated.png" \
+      --set "menu/hb_01.tex=TRANSLATION_TODO/easy/menu_hb_01/hb_01_translated.png" \
+      --set "menu/nm_00.tex=TRANSLATION_TODO/easy/menu_nm_00/nm_00_translated.png" \
+      --set "menu/nu_01.tex=TRANSLATION_TODO/easy/menu_nu_01/nu_01_translated.png" \
+      --set "menu/nu_03.tex=TRANSLATION_TODO/easy/menu_nu_03/nu_03_translated.png" \
+      --set "menu/sa_si001.tex=TRANSLATION_TODO/sweets_album_names/sa_si001.png" \
+      --set "menu/sa_si002.tex=build/sweet_names/sa_si002.png" \
+      --set "menu/sa_si003.tex=build/sweet_names/sa_si003.png" \
+      --set "menu/sa_si004.tex=build/sweet_names/sa_si004.png" \
+      --set "menu/sa_si005.tex=build/sweet_names/sa_si005.png" \
+      --set "menu/sa_si006.tex=build/sweet_names/sa_si006.png" \
+      --set "menu/sa_si007.tex=build/sweet_names/sa_si007.png" \
+      --set "menu/sa_si008.tex=build/sweet_names/sa_si008.png" \
+      --set "menu/sa_si009.tex=build/sweet_names/sa_si009.png" \
+      --set "menu/sa_si010.tex=build/sweet_names/sa_si010.png" \
+      --set "menu/sa_si011.tex=build/sweet_names/sa_si011.png" \
+      --set "menu/sa_si012.tex=build/sweet_names/sa_si012.png" \
+      --set "menu/sa_si013.tex=build/sweet_names/sa_si013.png" \
+      --set "menu/sa_si014.tex=build/sweet_names/sa_si014.png" \
+      --set "menu/sa_si015.tex=build/sweet_names/sa_si015.png" \
+      --set "menu/sa_si016.tex=build/sweet_names/sa_si016.png" \
+      --set "menu/sa_si017.tex=build/sweet_names/sa_si017.png" \
+      --set "menu/sa_si018.tex=build/sweet_names/sa_si018.png" \
+      --set "menu/sa_si019.tex=build/sweet_names/sa_si019.png" \
+      --set "menu/sa_si020.tex=build/sweet_names/sa_si020.png" \
+      --set "menu/sa_si021.tex=build/sweet_names/sa_si021.png" \
+      --set "menu/sa_si022.tex=build/sweet_names/sa_si022.png" \
+      --set "menu/sa_si023.tex=build/sweet_names/sa_si023.png" \
+      --set "menu/sa_si024.tex=build/sweet_names/sa_si024.png" \
+      --set "menu/sa_si025.tex=build/sweet_names/sa_si025.png" \
+      --set "menu/sa_si026.tex=build/sweet_names/sa_si026.png" \
+      --set "menu/sa_si027.tex=build/sweet_names/sa_si027.png" \
+      --set "menu/sa_si028.tex=build/sweet_names/sa_si028.png" \
+      --set "menu/sa_si029.tex=build/sweet_names/sa_si029.png" \
+      --set "menu/sa_si030.tex=build/sweet_names/sa_si030.png" \
+      --set "menu/sa_si031.tex=build/sweet_names/sa_si031.png" \
+      --set "menu/sa_si032.tex=build/sweet_names/sa_si032.png" \
+      --set "menu/sa_si033.tex=build/sweet_names/sa_si033.png" \
+      --set "menu/sa_si034.tex=build/sweet_names/sa_si034.png" \
+      --set "menu/sa_si035.tex=build/sweet_names/sa_si035.png" \
+      --set "menu/sa_si036.tex=build/sweet_names/sa_si036.png" \
+      --set "menu/sa_si037.tex=build/sweet_names/sa_si037.png" \
+      --set "menu/sa_si038.tex=build/sweet_names/sa_si038.png" \
+      --set "menu/sa_si039.tex=build/sweet_names/sa_si039.png" \
+      --set "menu/sa_si040.tex=build/sweet_names/sa_si040.png" \
+      --set "menu/sa_si041.tex=build/sweet_names/sa_si041.png" \
+      --set "menu/sa_si042.tex=build/sweet_names/sa_si042.png" \
+      --set "menu/sa_si043.tex=build/sweet_names/sa_si043.png" \
+      --set "menu/sa_si044.tex=build/sweet_names/sa_si044.png" \
+      --set "menu/sa_si045.tex=build/sweet_names/sa_si045.png" \
+      --set "menu/sa_si046.tex=build/sweet_names/sa_si046.png" \
+      --set "menu/sa_si047.tex=build/sweet_names/sa_si047.png" \
+      --set "menu/sa_si048.tex=build/sweet_names/sa_si048.png" \
+      --set "menu/sa_si049.tex=build/sweet_names/sa_si049.png" \
+      --set "menu/sa_si050.tex=build/sweet_names/sa_si050.png" \
+      --set "menu/sa_si051.tex=build/sweet_names/sa_si051.png" \
+      --set "menu/sa_si052.tex=build/sweet_names/sa_si052.png" \
+      --set "menu/sa_si053.tex=build/sweet_names/sa_si053.png" \
+      --set "menu/sa_si054.tex=build/sweet_names/sa_si054.png" \
+      --set "menu/sa_si055.tex=build/sweet_names/sa_si055.png" \
+      --set "menu/sa_si056.tex=build/sweet_names/sa_si056.png" \
+      --set "menu/sa_si057.tex=build/sweet_names/sa_si057.png" \
+      --set "menu/sa_si058.tex=build/sweet_names/sa_si058.png" \
+      --set "menu/sa_si059.tex=build/sweet_names/sa_si059.png" \
+      --set "menu/sa_si060.tex=build/sweet_names/sa_si060.png" \
+      --set "menu/sa_si061.tex=build/sweet_names/sa_si061.png" \
+      --set "menu/sa_si062.tex=build/sweet_names/sa_si062.png" \
+      --set "menu/sa_si063.tex=build/sweet_names/sa_si063.png" \
+      --set "menu/sa_si064.tex=build/sweet_names/sa_si064.png" \
+      --set "menu/sa_si065.tex=build/sweet_names/sa_si065.png" \
+      --set "menu/sa_si066.tex=build/sweet_names/sa_si066.png" \
+      --set "menu/sa_si067.tex=build/sweet_names/sa_si067.png" \
+      --set "menu/sa_si068.tex=build/sweet_names/sa_si068.png" \
+      --set "menu/sa_si069.tex=build/sweet_names/sa_si069.png" \
+      --set "menu/sa_si070.tex=build/sweet_names/sa_si070.png" \
+      --set "menu/sa_si071.tex=build/sweet_names/sa_si071.png" \
+      --set "menu/sa_si072.tex=build/sweet_names/sa_si072.png" \
+      --set "menu/sa_si073.tex=build/sweet_names/sa_si073.png" \
+      --set "menu/sa_si074.tex=build/sweet_names/sa_si074.png" \
+      --set "menu/sa_si075.tex=build/sweet_names/sa_si075.png" \
+      --set "menu/sa_si076.tex=build/sweet_names/sa_si076.png" \
+      --set "menu/sa_si077.tex=build/sweet_names/sa_si077.png" \
+      --set "menu/sa_si078.tex=build/sweet_names/sa_si078.png" \
+      --set "menu/sa_si079.tex=build/sweet_names/sa_si079.png" \
+      --set "menu/sa_si080.tex=build/sweet_names/sa_si080.png" \
+      --set "menu/sa_si081.tex=build/sweet_names/sa_si081.png" \
+      --set "menu/sa_si082.tex=build/sweet_names/sa_si082.png" \
+      --set "menu/sa_si083.tex=build/sweet_names/sa_si083.png" \
+      --set "menu/sa_si084.tex=build/sweet_names/sa_si084.png" \
+      --set "menu/sa_si085.tex=build/sweet_names/sa_si085.png" \
+      --set "menu/sa_si086.tex=build/sweet_names/sa_si086.png" \
+      --set "menu/sa_si087.tex=build/sweet_names/sa_si087.png" \
+      --set "menu/sa_si088.tex=build/sweet_names/sa_si088.png" \
+      --set "menu/sa_si089.tex=build/sweet_names/sa_si089.png" \
+      --set "menu/sa_si090.tex=build/sweet_names/sa_si090.png" \
+      --set "menu/sa_si091.tex=build/sweet_names/sa_si091.png" \
+      --set "menu/sa_si092.tex=build/sweet_names/sa_si092.png" \
+      --set "menu/sa_si093.tex=build/sweet_names/sa_si093.png" \
+      --set "menu/sa_si094.tex=build/sweet_names/sa_si094.png" \
+      --set "menu/sa_si095.tex=build/sweet_names/sa_si095.png" \
+      --set "menu/sa_si096.tex=build/sweet_names/sa_si096.png" \
+      --set "menu/sa_si097.tex=build/sweet_names/sa_si097.png" \
+      --set "menu/sa_si098.tex=build/sweet_names/sa_si098.png" \
+      --set "menu/sa_si099.tex=build/sweet_names/sa_si099.png" \
+      --set "menu/sa_si100.tex=build/sweet_names/sa_si100.png" \
+      --set "menu/sa_00.tex=TRANSLATION_TODO/easy/menu_sa_00/sa_00_translated.png" \
+      --set "menu/sl_00.tex=TRANSLATION_TODO/easy/menu_sl_00/sl_00_translated.png" \
+      --set "menu/sl_01.tex=TRANSLATION_TODO/easy/menu_sl_01/sl_01_translated.png" \
+      --set "menu/sl_02.tex=TRANSLATION_TODO/easy/menu_sl_02/sl_02_translated.png" \
+      --set "menu/sl_03.tex=TRANSLATION_TODO/easy/menu_sl_03/sl_03_translated.png" \
+      --set "menu/sl_04.tex=TRANSLATION_TODO/easy/menu_sl_04/sl_04_translated.png" \
+      --set "menu/ss_00.tex=TRANSLATION_TODO/easy/menu_ss_00/ss_00_translated.png" \
+      --set "menu/st_10.tex=TRANSLATION_TODO/easy/menu_st_10/st_10_translated.png" \
+      --set "menu/sp_st01_txt0.tex=TRANSLATION_TODO/easy/story_01_st01/sp_st01_txt0_translated.png" \
+      --set "menu/sp_st02_txt0.tex=TRANSLATION_TODO/easy/story_02_st02/sp_st02_txt0_translated.png" \
+      --set "menu/sp_st03_txt0.tex=TRANSLATION_TODO/easy/story_03_st03/sp_st03_txt0 (2).png" \
+      --set "menu/sp_st04_txt0.tex=TRANSLATION_TODO/easy/story_04_st04/sp_st04_txt0 (2).png" \
+      --set "menu/sp_st05_txt0.tex=TRANSLATION_TODO/easy/story_05_st05/sp_st05_txt0 (2).png" \
+      --set "menu/sp_st06_txt0.tex=TRANSLATION_TODO/easy/story_06_st06/sp_st06_txt0 (2).png" \
+      --set "menu/sp_st07_txt0.tex=TRANSLATION_TODO/easy/story_07_st07/sp_st07_txt0 (2).png" \
+      --set "menu/sp_st08_txt0.tex=TRANSLATION_TODO/easy/story_08_st08/sp_st08_txt0 (2).png" \
+      --set "menu/sp_st09_txt0.tex=TRANSLATION_TODO/easy/story_09_st09/sp_st09_txt0 (2).png" \
+      --set "menu/sp_st10_1_txt0.tex=TRANSLATION_TODO/easy/story_10_st10_1/sp_st10_1_txt0 (2).png" \
+      --set "menu/sp_st10_2_txt0.tex=TRANSLATION_TODO/easy/story_10_st10_2/sp_st10_2_txt0 (2).png" \
+      --set "menu/sp_st10_22_txt0.tex=TRANSLATION_TODO/easy/story_10_st10_22/sp_st10_22_txt0 (2).png" \
+      --set-tiles "pinball/event/ev_sweetsget.tex=translated images/story mode/screens/04_sweets_get.png"\
+      --set-tiles "pinball/event/ev_stageclear.tex=translated images/story mode/screens/05_stage_clear.png"\
+      --set-tiles "pinball/pause/pausemenu.tex=build/pause/pausemenu.png"\
+      --set-tiles "pinball/pause/continuemenu.tex=build/pause/continuemenu.png"\
+      --set-tiles "pinball/event/ev_tutorial.tex=build/story_cards/ev_tutorial.png"\
+      --set-tiles "pinball/event/ev_st0001rule.tex=build/story_cards/ev_st0001rule.png"\
+      --set-tiles "pinball/event/ev_st0001start.tex=build/story_cards/ev_st0001start.png"\
+      --set-tiles "pinball/event/ev_scoremenu.tex=build/story_cards/ev_scoremenu.png"\
+      --set-tiles "pinball/event/ev_nurieunlock.tex=build/story_cards/ev_nurieunlock.png"\
+      --set-tiles "pinball/event/ev_MultChiffon.tex=build/story_cards/ev_MultChiffon.png"\
+      --set-tiles "pinball/event/ev_gameover.tex=build/event_cards/ev_gameover.png"\
+      --set-tiles "pinball/event/ev_miniscoremenu.tex=build/event_cards/ev_miniscoremenu.png"\
+      --set-tiles "pinball/event/ev_mg01unlock.tex=build/event_cards/ev_mg01unlock.png"\
+      --set-tiles "pinball/event/ev_mg02unlock.tex=build/event_cards/ev_mg02unlock.png"\
+      --set-tiles "pinball/event/ev_mg03unlock.tex=build/event_cards/ev_mg03unlock.png"\
+      --set-tiles "pinball/event/ev_mg04unlock.tex=build/event_cards/ev_mg04unlock.png"\
+      --set-tiles "pinball/event/ev_mg05unlock.tex=build/event_cards/ev_mg05unlock.png"\
+      --set-tiles "pinball/event/ev_mg06unlock.tex=build/event_cards/ev_mg06unlock.png"\
+      --set-tiles "pinball/event/ev_mg07unlock.tex=build/event_cards/ev_mg07unlock.png"\
+      --set-tiles "pinball/event/ev_mg08unlock.tex=build/event_cards/ev_mg08unlock.png"\
+      --set-tiles "pinball/event/ev_MultCappuccino.tex=build/story_cards/ev_MultCappuccino.png"\
+      --set-tiles "pinball/event/ev_st0002rule.tex=build/stage_cards/ev_st0002rule.png"\
+      --set-tiles "pinball/event/ev_st0002start.tex=build/stage_cards/ev_st0002start.png"\
+      --set-tiles "pinball/event/ev_st0003rule.tex=build/stage_cards/ev_st0003rule.png"\
+      --set-tiles "pinball/event/ev_st0003start.tex=build/stage_cards/ev_st0003start.png"\
+      --set-tiles "pinball/event/ev_st0004rule.tex=build/stage_cards/ev_st0004rule.png"\
+      --set-tiles "pinball/event/ev_st0004start.tex=build/stage_cards/ev_st0004start.png"\
+      --set-tiles "pinball/event/ev_st0005rule.tex=build/stage_cards/ev_st0005rule.png"\
+      --set-tiles "pinball/event/ev_st0005start.tex=build/stage_cards/ev_st0005start.png"\
+      --set-tiles "pinball/event/ev_st0006rule.tex=build/stage_cards/ev_st0006rule.png"\
+      --set-tiles "pinball/event/ev_st0006start.tex=build/stage_cards/ev_st0006start.png"\
+      --set-tiles "pinball/event/ev_st0007rule.tex=build/stage_cards/ev_st0007rule.png"\
+      --set-tiles "pinball/event/ev_st0007start.tex=build/stage_cards/ev_st0007start.png"\
+      --set-tiles "pinball/event/ev_st0008rule.tex=build/stage_cards/ev_st0008rule.png"\
+      --set-tiles "pinball/event/ev_st0008start.tex=build/stage_cards/ev_st0008start.png"\
+      --set-tiles "pinball/event/ev_st0009rule.tex=build/stage_cards/ev_st0009rule.png"\
+      --set-tiles "pinball/event/ev_st0009start.tex=build/stage_cards/ev_st0009start.png"\
+      --set-tiles "pinball/event/ev_st0010rule.tex=build/stage_cards/ev_st0010rule.png"\
+      --set-tiles "pinball/event/ev_st0010start.tex=build/stage_cards/ev_st0010start.png"\
+      --set-tiles "pinball/event/ev_st0101rule.tex=build/stage_cards/ev_st0101rule.png"\
+      --set-tiles "pinball/event/ev_st0101start.tex=build/stage_cards/ev_st0101start.png"\
+      --set-tiles "pinball/event/ev_st0102rule.tex=build/stage_cards/ev_st0102rule.png"\
+      --set-tiles "pinball/event/ev_st0102start.tex=build/stage_cards/ev_st0102start.png"\
+      --set-tiles "pinball/event/ev_st0103rule.tex=build/stage_cards/ev_st0103rule.png"\
+      --set-tiles "pinball/event/ev_st0103start.tex=build/stage_cards/ev_st0103start.png"\
+      --set-tiles "pinball/event/ev_st0104rule.tex=build/stage_cards/ev_st0104rule.png"\
+      --set-tiles "pinball/event/ev_st0104start.tex=build/stage_cards/ev_st0104start.png"\
+      --set-tiles "pinball/event/ev_st0105rule.tex=build/stage_cards/ev_st0105rule.png"\
+      --set-tiles "pinball/event/ev_st0105start.tex=build/stage_cards/ev_st0105start.png"\
+      --set-tiles "pinball/event/ev_st0106rule.tex=build/stage_cards/ev_st0106rule.png"\
+      --set-tiles "pinball/event/ev_st0106start.tex=build/stage_cards/ev_st0106start.png"\
+      --set-tiles "pinball/event/ev_st0107rule.tex=build/stage_cards/ev_st0107rule.png"\
+      --set-tiles "pinball/event/ev_st0107start.tex=build/stage_cards/ev_st0107start.png"\
+      --set-tiles "pinball/event/ev_st0108rule.tex=build/stage_cards/ev_st0108rule.png"\
+      --set-tiles "pinball/event/ev_st0108start.tex=build/stage_cards/ev_st0108start.png"
+
+  THE HUNDRED SWEETS-ALBUM NAME PLATES: menu/sa_si001..100.tex are the
+  plates the SWEETS ALBUM shows - a rounded pink band with the sweet's name
+  in kana, and the framed card under it where the game draws the sweet.
+  They are 256x80 pictures, not tile atlases and not text banks, so the
+  English is painted onto the band and each plate goes in through a plain
+  --set from the finished PNG in TRANSLATION_TODO/sweets_album_names/.
+  tools/paint_sweet_names.py wipes only the band (index 0, the transparent
+  page colour) and writes the name in Cherry Bomb One, light-blue body with
+  a white rim; the card, the corners and the palette are retail art.  Plate
+  sa_si000 is the locked entry (six question marks in retail) and was left
+  alone.  All hundred names are listed in
+  TRANSLATION_TODO/sweets_album_names/README.md; re-run the build after
+  editing a PNG there.
+
+  The fifty-two patches, for reference:
+
+    build/pills_fixed/hm_go_o.png           menu/hm_go_o.tex      (A) NEXT pill
+    build/pills_fixed/hm_back_o.png         menu/hm_back_o.tex    (B) BACK pill
+    build/pills_fixed/hm_select_o.png       menu/hm_select_o.tex  (+) SELECT pill
+    build/buttons_fixed/04_buttons.png      menu/hm_01.tex        six main-menu buttons
+    build/word_atlas/04_word_atlas.png      menu/ds_03.tex        word sheet + difficulty box
+    translated images/01_board.png          menu/ds_00.tex        story board + STORY MODE
+    translated images/02_bookmark_rows.png  menu/ds_01.tex        three save rows
+    translated images/start_prompt.png      menu/ti_03.tex        press-start prompt
+    translated images/opening_txt0.png      menu/opening_txt0.tex opening story page
+    translated images/demo_txt0.png         menu/demo_txt0.tex    demo story page
+    translated images/story mode/screens/09_unlock_messages.png  menu/re_unlock.tex  items & friends card line
+    translated images/story mode/screens/10_stage_names.png      menu/hb_03.tex      stage-name word bank
+    translated images/ss_03.png             menu/ss_03.tex        stage-select sheet, hand done
+    translated images/story mode/screens/11_blow_hint.png  pinball/effect/effect_foofoo.tex  "Blow, blow" mic hint
+    translated images/story mode/screens/06_score_page.png menu/re_00.tex        score page
+    build/hud/score.png                     pinball/score/score.tex  SCORE label
+    translated images/story mode/screens/04_sweets_get.png pinball/event/ev_sweetsget.tex   GOT SWEET! banner
+    translated images/story mode/screens/05_stage_clear.png pinball/event/ev_stageclear.tex STAGE CLEAR! banner
+    build/pause/pausemenu.png      pinball/pause/pausemenu.tex      PAUSE / CONTINUE / QUIT
+    build/pause/continuemenu.png   pinball/pause/continuemenu.tex   CONTINUE? / YES / NO
+    build/story_cards/ev_tutorial.png      pinball/event/ev_tutorial.tex      tutorial card
+    build/story_cards/ev_st0001rule.png    pinball/event/ev_st0001rule.tex    stage-1 rule card
+    build/story_cards/ev_st0001start.png   pinball/event/ev_st0001start.tex   stage-1 banner + START!
+    build/story_cards/ev_scoremenu.png     pinball/event/ev_scoremenu.tex     score header
+    build/story_cards/ev_nurieunlock.png   pinball/event/ev_nurieunlock.tex   new-colouring notice
+    build/stage_cards/ev_st0002rule.png  pinball/event/ev_st0002rule.tex  stage-2 rule card
+    build/stage_cards/ev_st0002start.png  pinball/event/ev_st0002start.tex  stage-2 banner
+    build/stage_cards/ev_st0003rule.png  pinball/event/ev_st0003rule.tex  stage-3 rule card
+    build/stage_cards/ev_st0003start.png  pinball/event/ev_st0003start.tex  stage-3 banner
+    build/stage_cards/ev_st0004rule.png  pinball/event/ev_st0004rule.tex  stage-4 rule card
+    build/stage_cards/ev_st0004start.png  pinball/event/ev_st0004start.tex  stage-4 banner
+    build/stage_cards/ev_st0005rule.png  pinball/event/ev_st0005rule.tex  stage-5 rule card
+    build/stage_cards/ev_st0005start.png  pinball/event/ev_st0005start.tex  stage-5 banner
+    build/stage_cards/ev_st0006rule.png  pinball/event/ev_st0006rule.tex  stage-6 rule card
+    build/stage_cards/ev_st0006start.png  pinball/event/ev_st0006start.tex  stage-6 banner
+    build/stage_cards/ev_st0007rule.png  pinball/event/ev_st0007rule.tex  stage-7 rule card
+    build/stage_cards/ev_st0007start.png  pinball/event/ev_st0007start.tex  stage-7 banner
+    build/stage_cards/ev_st0008rule.png  pinball/event/ev_st0008rule.tex  stage-8 rule card
+    build/stage_cards/ev_st0008start.png  pinball/event/ev_st0008start.tex  stage-8 banner
+    build/stage_cards/ev_st0009rule.png  pinball/event/ev_st0009rule.tex  stage-9 rule card
+    build/stage_cards/ev_st0009start.png  pinball/event/ev_st0009start.tex  stage-9 banner
+    build/stage_cards/ev_st0010rule.png  pinball/event/ev_st0010rule.tex  stage-10 rule card
+    build/stage_cards/ev_st0010start.png  pinball/event/ev_st0010start.tex  stage-10 banner
+    build/stage_cards/ev_st0101rule.png  pinball/event/ev_st0101rule.tex  stage-101 rule card
+    build/stage_cards/ev_st0101start.png  pinball/event/ev_st0101start.tex  stage-101 banner
+    build/stage_cards/ev_st0102rule.png  pinball/event/ev_st0102rule.tex  stage-102 rule card
+    build/stage_cards/ev_st0102start.png  pinball/event/ev_st0102start.tex  stage-102 banner
+    build/stage_cards/ev_st0103rule.png  pinball/event/ev_st0103rule.tex  stage-103 rule card
+    build/stage_cards/ev_st0103start.png  pinball/event/ev_st0103start.tex  stage-103 banner
+    build/stage_cards/ev_st0104rule.png  pinball/event/ev_st0104rule.tex  stage-104 rule card
+    build/stage_cards/ev_st0104start.png  pinball/event/ev_st0104start.tex  stage-104 banner
+    build/stage_cards/ev_st0105rule.png  pinball/event/ev_st0105rule.tex  stage-105 rule card
+    build/stage_cards/ev_st0105start.png  pinball/event/ev_st0105start.tex  stage-105 banner
+    build/stage_cards/ev_st0106rule.png  pinball/event/ev_st0106rule.tex  stage-106 rule card
+    build/stage_cards/ev_st0106start.png  pinball/event/ev_st0106start.tex  stage-106 banner
+    build/stage_cards/ev_st0107rule.png  pinball/event/ev_st0107rule.tex  stage-107 rule card
+    build/stage_cards/ev_st0107start.png  pinball/event/ev_st0107start.tex  stage-107 banner
+    build/stage_cards/ev_st0108rule.png  pinball/event/ev_st0108rule.tex  stage-108 rule card
+    build/stage_cards/ev_st0108start.png  pinball/event/ev_st0108start.tex  stage-108 banner
+
+    The (A) NEXT pill on ev_tutorial and ev_st0001rule is painted inside
+    the retail pill, not over it: the wipe box is x 210..233, y 155..165,
+    so the rounded end keeps its 1 px rim and the badge keeps its edge.
+    It used to run to x 235 - the rim column - which flattened the end
+    into a pink tag, and NEXT had no margin because the box was only as
+    wide as the word at 9 px.  paint_story_cards.py now refuses a pill
+    box that contains any rim pixel.
+
+    TRANSLATION_TODO/easy/menu_fg_00/fg_00_translated.png menu/fg_00.tex               friends-games card
+    TRANSLATION_TODO/easy/menu_fg_00__/fg_00__translated.png menu/fg_00__.tex             friends-games card, greyed
+    TRANSLATION_TODO/easy/menu_hb_00/hb_00_translated.png menu/hb_00.tex               high score book heading
+    TRANSLATION_TODO/easy/menu_hb_01/hb_01_translated.png menu/hb_01.tex               story replay panel
+    TRANSLATION_TODO/easy/menu_nm_00/nm_00_translated.png menu/nm_00.tex               colouring card
+    TRANSLATION_TODO/easy/menu_nu_01/nu_01_translated.png menu/nu_01.tex               colouring clear/back buttons
+    TRANSLATION_TODO/easy/menu_nu_03/nu_03_translated.png menu/nu_03.tex               clear-colours prompt
+    TRANSLATION_TODO/easy/menu_sa_00/sa_00_translated.png menu/sa_00.tex               sweets album banner
+    TRANSLATION_TODO/easy/menu_sl_00/sl_00_translated.png menu/sl_00.tex               save data unreadable
+    TRANSLATION_TODO/easy/menu_sl_01/sl_01_translated.png menu/sl_01.tex               save data corrupted
+    TRANSLATION_TODO/easy/menu_sl_02/sl_02_translated.png menu/sl_02.tex               clear save data?
+    TRANSLATION_TODO/easy/menu_sl_03/sl_03_translated.png menu/sl_03.tex               clear save warning
+    TRANSLATION_TODO/easy/menu_sl_04/sl_04_translated.png menu/sl_04.tex               save data cleared
+    TRANSLATION_TODO/easy/menu_ss_00/ss_00_translated.png menu/ss_00.tex               free play card
+    TRANSLATION_TODO/easy/menu_st_10/st_10_translated.png menu/st_10.tex               Rocket Company wordmark
+    TRANSLATION_TODO/easy/story_01_st01/sp_st01_txt0_translated.png menu/sp_st01_txt0.tex        story page, stage 1
+    TRANSLATION_TODO/easy/story_02_st02/sp_st02_txt0_translated.png menu/sp_st02_txt0.tex        story page, stage 2
+    TRANSLATION_TODO/easy/story_03_st03/sp_st03_txt0 (2).png menu/sp_st03_txt0.tex        story page, stage 3
+    TRANSLATION_TODO/easy/story_04_st04/sp_st04_txt0 (2).png menu/sp_st04_txt0.tex        story page, stage 4
+    TRANSLATION_TODO/easy/story_05_st05/sp_st05_txt0 (2).png menu/sp_st05_txt0.tex        story page, stage 5
+    TRANSLATION_TODO/easy/story_06_st06/sp_st06_txt0 (2).png menu/sp_st06_txt0.tex        story page, stage 6
+    TRANSLATION_TODO/easy/story_07_st07/sp_st07_txt0 (2).png menu/sp_st07_txt0.tex        story page, stage 7
+    TRANSLATION_TODO/easy/story_08_st08/sp_st08_txt0 (2).png menu/sp_st08_txt0.tex        story page, stage 8
+    TRANSLATION_TODO/easy/story_09_st09/sp_st09_txt0 (2).png menu/sp_st09_txt0.tex        story page, stage 9
+    TRANSLATION_TODO/easy/story_10_st10_1/sp_st10_1_txt0 (2).png menu/sp_st10_1_txt0.tex      story page, stage 10 (1)
+    TRANSLATION_TODO/easy/story_10_st10_2/sp_st10_2_txt0 (2).png menu/sp_st10_2_txt0.tex      story page, stage 10 (2)
+    TRANSLATION_TODO/easy/story_10_st10_22/sp_st10_22_txt0 (2).png menu/sp_st10_22_txt0.tex     story page, finale
+
+  The forty-three tile-atlas screens - the two banners, the two pause menus,
+  the five story screens and the seventeen rule cards with their seventeen
+  start banners - go through --set-tiles: the picture is cut into fresh 8x8
+  tiles, identical blocks share one tile, and the .ctb is rewritten to match.
+  All of them fit inside their retail atlas, so no texture grows.
+
+  THE FIVE STORY SCREENS: TEXT ONLY, ON THE RETAIL ART
+  ----------------------------------------------------
+  ev_tutorial, ev_st0001rule, ev_st0001start, ev_scoremenu and ev_nurieunlock
+  are 128-wide atlases packed nearly solid (325 of 336, 246 of 256, 310 of 320,
+  60 of 64 and 62 of 64 tiles).  A repaint from scratch needs two to three
+  times that: an earlier build reached it by growing the atlases, and on
+  hardware those textures no longer fit the VRAM the game sets aside per
+  texture - pressing SELECT in stage 1 drew the pause plate over a screen full
+  of repeating 8x8 noise.  Palettes cannot rescue them either; at 16 colours
+  the repaints still need more distinct tiles than the retail budget (01:
+  408/336, 02: 322/256, 08: 124/64).  tools/paint_story_cards.py takes the
+  other route.  It starts from the retail picture and wipes only the areas the
+  kana sits in - the three white boxes and the title ellipse of the tutorial
+  card, the short lines between the icons of the rule card, the two pink bands
+  above and below the stage-1 landscape, the score heading and the one notice
+  line - then writes the English there in Comic Neue Bold, rendered at its
+  final size rather than shrunk down (at eight pixels a downscaled render is
+  mush).  Everything else on those screens - the DS illustration, the star
+  wreath, the sweets, the milk bottle and the card frames - is retail art,
+  untouched.  The one word that does change is the (A) pill's own label on the
+  tutorial and rule cards: すます is wiped back to the pill's pink
+  (#F78C9C) and "Close" goes in the same white letters, so the badge, the
+  pill's rim and its shading are all still retail.  The new letters land in the blocks the kana used,
+  so the pictures still fit: 309 of 336, 205 of 256, 277 of 320, 58 of 64 and
+  63 of 64.  The wording follows the finished cards in translated images/story
+  mode/screens/: "Fell in the left hole? Blow into the mic to lift him up!",
+  "Press L or the D-PAD to trigger the left flipper", "Press R or A/B/X/Y to
+  trigger the right flipper", "Aim for the stars!", "Grab the sweets when they
+  appear!", "Get the milk to clear the stage!" (the icons stand in for the two
+  words), "STAGE 1 - THE RANCH" and "START!", "SCORE", "You have unlocked a
+  new coloring page!", and "Close" on the (A) pill - shortened only where a
+  box is narrower than the English needs.
+
+  THE STAGE RULE CARDS AND START BANNERS
+  --------------------------------------
+  Every stage opens with a rule card and a start banner, and both are atlases
+  as tightly packed as the story screens (st0003rule has 2 spare tiles,
+  st0105rule and st0107rule have none).  Same route: tools/paint_stage_cards.py
+  starts from the retail picture, wipes only the boxes the kana sit in and
+  draws the English there, so the icons, the character art and the card frames
+  never move.  The boxes are the kana's own extents, measured off each
+  assembled picture.  The dessert stages share one template - "Aim for / the
+  stars!" either side of the wreath, "Grab the / sweets!" around the sweet
+  icons, "<Reach | Get the> <reward>" either side of the character, "to clear
+  the stage!" under it - while each minigame card has its own wording around
+  its own art: "Time's running out! ... get onto every teacup!", "pick the
+  fruit from every tree!", "find Chiffon hiding in the clouds!", "tidy up all
+  the toys!", "HEAD FOR THE GOAL!" (the blue GOAL word art already read in
+  English but sat mid-line, so that row is repainted whole), "score 3 goals!",
+  "hit 20 moles!", "there's treasure inside the chests - open them!".  The
+  banners read "STAGE n - <name>", using the names already on the stage-select
+  sheet, and the minigames "<name> GAME"; "START!" keeps its size and place.
+  The (A) pill's すすむ is "NEXT" on all of them, the tutorial and stage-1
+  cards included.  The script prints each card's tile count and exits non-zero
+  if one needs more tiles than its atlas holds; all 34 are under budget - the
+  tightest are st0007start 326 of 368 and st0003start 267 of 288.
+
+  A playtest of the first build of these cards turned up four things, all
+  fixed in the same script: the dessert card read "Grab the ... the sweets!"
+  because the template's line 1 and line 3 both carried a "the" (line 3 is now
+  just "sweets!"); the letters were a size small (10 and 11 px are now 12 and
+  13, with the boxes grown into the cards' white margin, not over the art);
+  "NEXT" sat in a box that stopped 2 px short of the pill's inner edge and was
+  asked for at 8 px, which squeezed it into five rows of pixels against the
+  pill's left seam - the box is now the pill's measured interior (x 210..241,
+  y 149..166) at 12 px, which is as wide as that interior allows; and the two
+  long stage-select names were being clipped by the window the game draws them
+  in.  Those kept their correct spelling: the stage-select painter shrank
+  only the names that needed it (Cappuccino House and Cappuccino Game at
+  10 px, 86 and 84 px wide) instead of dropping a letter, which is what
+  "Cappucino" would have been.  That painter (tools/paint_stage_select.py)
+  is gone now: menu/ss_03.tex is hand-painted in full.
+
+  The last two are the story-book pages seen at boot (256x192, 4bpp, 16
+  colours). Those .jpeg files are finished full-page mockups, so they are
+  passed to the builder directly; they are the only two entries in this list
+  that came in as JPEG, and the only two that are not PNG.
+
+  WHY TEN TEXTURES GO THROUGH A SCRIPT
+  -------------------------------------
+  A straight encode of the edited PNG cannot see what the texture needs:
+  transparency (palette 0) and the texture's own 16-colour palette are lost
+  when the picture arrives as a flat RGB PNG, and any new sprite drawn on it
+  is drawn at print resolution instead of the DS's.
+
+  * build/pills_fixed (tools/fix_pills.py) - the footer pills. Those three
+    PNGs were saved with no alpha and with the page painted over the sprite,
+    so the 2 px transparent margin and the 1 px blue rim were gone, and the
+    pale letters sat on a pale face. The script starts from the untouched pill
+    texture, keeps x < 12 (the (A)/(B)/(+) badge) and keeps retail palette 0
+    and 1, then repaints the rest: a word-area pixel whose smallest channel is
+    200 or more becomes the palette's white (the letter), everything else
+    becomes palette 2 (the flat face). Result: 322 word pixels repainted,
+    318 kept from retail, per pill.
+  * build/buttons_fixed (tools/fix_buttons.py) - menu/hm_01.tex, the six
+    main-menu buttons. 04_buttons.png also has no alpha, so the pink page was
+    painted into it; through the palette those pixels land on palette 4, a
+    salmon one step off the matte. On the bookmark screen the same sheet is
+    composited over white and polka dots, where that becomes a thin red line
+    around every medallion and ribbon. Fix: wherever the retail texture is
+    transparent (index 0) and the edited picture is still within 60 of the
+    matte #F77384, the pixel goes back to index 0 (3425 pixels); the 78
+    pixels that are a different colour are art the artist grew there and are
+    kept.
+  * build/word_atlas (tools/fix_word_atlas.py) - menu/ds_03.tex, the word
+    sheet. Its bottom-left sprite is still the retail hajime kara; the save
+    screen blits it into the empty right half of all three rows, so the rows
+    still showed Japanese. The script clears x 2..112, y 233..255 to the
+    matte and draws NEW GAME in the sheet's own style - ink #8CB5CE with a
+    1 px white keyline, 1-bit (no antialias). The engine draws this label
+    through a fixed window: the BG1 tilemap uses atlas tiles 962..973 and
+    994..1005, i.e. sheet x 16..111, y 240..255. Anything outside that never
+    reaches the screen. The first builds (19 px at y 237..249, then 17 px at
+    x 12..99 / y 239..250) kept getting cut: the latter lost the N's left
+    stem at x 12..15, which is why it read "VEW GAME". It now uses Segoe UI
+    18 px, 92x13 px at x 18..109, y 241..253 - the largest size that fits
+    inside the real window, centred there. The script also clears the
+    placard seam (see below).
+
+    It now does two more jobs on the same sheet:
+
+    * THE STAGE-NAME COLUMN, x 16..108, one name per 16-px row (Library,
+      School, Ski Resort, Magic Shop, Park, Toy Shop, Faraway Land). The hand
+      repaint only reached the first three rows - Ranch, Capuccino House,
+      Forest - so a save slot still showed the retail kana. Painted in the
+      same style as the rows above them: white letters, a 1 px ink keyline
+      (palette 5, #639CC6), one line inside its own row, starting at x 16
+      like the retail kana and the rows already done.
+    * THE DELETE PROMPT. Its text was two lines - "DELETE" over "DATA?" -
+      and the popup shows a short word pushed to the left of a plate that is
+      much wider. It is now one line, "DELETE DATA?", centred on the plate
+      (x 0..134, ink x 24..109, y 164..173), with both old lines wiped. The
+      Yes/No rows are untouched.
+  * menu/ds_03.tex, the mode values (tools/fix_word_atlas.py) - the
+    save-slot placard blits one of three rows that were still retail
+    kana (かんたん / ふつう / むずかしい), which is what showed next to
+    MODES.  They are EASY / NORMAL / HARD in Cherry Bomb One, white
+    with the sheet's 1 px ink keyline, letters spaced 2 px apart so the
+    keyline cannot weld them together: EASY 38 px, NORMAL 63 px, HARD
+    40 px, each centred in x 110..175 on the row the kana used.
+  * the title logo (menu/ti_02.tex, menu/st_title.tex) is deliberately
+    left in Japanese: シナモンボール / スイーツパラダイス stays as retail
+    art. tools/paint_title_logo.py exists and still produces an English
+    version, but it is not part of the build.
+  * build/words/st_oshimai.png (tools/paint_last_text.py) - the closing
+    card おしまい -> THE END, same pale blue on white. 8bpp, linear
+    pixel order, so it uses --set-linear.
+  * build/words/popupscore.png (tools/paint_last_text.py) - the score
+    popup atlas; its completion tag コンプ -> COMP!, which is exactly what
+    the kana abbreviate and is all that fits the tag box.
+  * build/event_cards/*.png (tools/paint_event_cards.py) - the last three
+    families of retail Japanese cards, all 256x128 tile atlases:
+    ev_gameover (ゲームオーバー -> GAME OVER, lemon #FFFFB5 letters with a
+    2 px #6B84FF keyline on the pink plate), ev_mg01..08unlock
+    ("フレンズゲームNが あそべるようになりました" -> "Friends Game N" with
+    the number in the card's own orange #F7BD7B, then "is now unlocked!"),
+    and ev_miniscoremenu (スコア -> SCORE, same orange).  Each text band is
+    wiped back to its plate colour first; the card borders, the pink page,
+    the numeral plates and the small icon panel are untouched.
+  * build/story_cards/ev_MultCappuccino.png, ev_MultChiffon.png
+    (tools/paint_mult_cards.py) - the two "help arrives" cards, which were
+    still entirely Japanese: カプチーノが たすけにきたよ！ちからをあわせて
+    ボスをやっつけよう！ (and the same for Chiffon).  Now Cappuccino /
+    Chiffon "is here" either side of the character art, then "to help
+    you!", "Team up and", "beat the boss!", in Comic Neue Bold blue
+    #639CC6; the (A) すすむ pill becomes (A) NEXT through pill_label.
+  * build/words/minigamescore.png (tools/paint_minigame_clear.py) -
+    pinball/score/minigamescore.tex, the 128x32 strip the minigames print
+    at the top right: the goal icons, the word クリア and the digit row.
+    The word is now CLEAR, white in Comic Neue Bold at 15 px (43x11 at
+    83,3), centred where the kana sat; 439 retail px wiped, the icons and
+    the digits are untouched.  No keyline: at this size a 1 px rim welds
+    the letters together, and the strip is drawn over the play field, not
+    on a plate.
+  * build/words/nu_obj.png (tools/paint_nu_obj.py) - menu/nu_obj.tex,
+  * translated images/colouring_titles.png (tools/paint_colouring_titles.py)
+    - menu/nm_03.tex, the eleven title strips the colouring cards show in
+    their name plate.  The words now sit where the retail kana sat
+    (centred on x 47.5 in the left half, x 175.5 in the right) instead of
+    the middle of the half: the plate is built around that position, and
+    centring on 63.5/191.5 put every title about 16 px right of its
+    plate.  A line may therefore only be 95 px wide, so the two longest
+    were shortened: CINNAMOROLL & COLOURS -> CINNAMOROLL ART (92 px) and
+    LITTLE ONE'S FUTON -> LITTLE FUTON (75 px).
+    the 64x128 8bpp object strip the colouring screen blits: the pencil
+    and marker icons plus the two PRESSED pills, which are the only
+    place the katakana for CLEAR and BACK still survived (the resting
+    pills come from menu/nu_01.tex and were already English).  The
+    words are wiped back to the strip face #EFAD18 and redrawn in
+    Comic Neue Bold: (B)BACK after the retail badge (25x8 at 18,44) and
+    CLEAR (34x8 at 7,72).  The badge, the bevels and everything else on
+    the strip is untouched, and the file keeps its 8736 bytes.  This
+    sheet stores pixels row-major although its name looks tiled, so it
+    goes through --set-linear, added to tools/nds_repack.py for it.
+  * build/words/nm_thumb99.png (tools/paint_coming_soon.py) - menu/
+    nm_thumb99.tex, the 256x96 "coming soon" card the colouring menu
+    draws over a Cinnamoroll doodle (menu/nm_01.tex holds its empty
+    frames).  Its only text is the line おたのしみに! ("look forward to
+    it!") across the top of the card.  It is repainted as COMING SOON!
+    in Comic Neue Bold, in the texture's own ink #639CC6, one line
+    centred in the same band (ink x 25..99 y 16..23); 493 retail pixels
+    wiped, and nothing else on the sheet moved - the doodle and the
+    card border are pixel-identical.
+  * build/words/re_highscore.png (tools/paint_highscore.py) - menu/
+    re_highscore_o.tex, the 64x32 4bpp word art the results screen blits
+    beside the high-score number: the katakana ハイスコア！
+    (HIGH SCORE!), white on an orange rim, leaning about 20 degrees.  It
+    is replaced by HI-SCORE! in Cherry Bomb One, white fill and a 1 px
+    #FF7B21 rim, at the same lean, supersampled 4x so the edge carries the
+    same anti-aliasing shades as the retail art; 919 retail pixels wiped,
+    the picture stays 64x32 and every pixel is snapped onto the texture's
+    own 16-colour palette.  "HIGH SCORE!" spelled out only fitted at 7 px,
+    half the weight of the katakana, so the arcade spelling is used.
+  * translated images/story mode/screens/09_unlock_messages.png (tools/paint_unlock_messages.py)
+    - the whole menu/re_unlock.tex sheet: the twelve unlock-message lines on
+    the white page (x 8..167) and the "items and friends" card line in the
+    right-hand pocket. Everything is drawn in Comic Neue in the retail ink
+    #639CC6 (palette 5); the message lines go into the same twelve bands the
+    engine already places, one for one, so the line count and order do not
+    change. The card line is not one picture - the engine blits three
+    segments stored side by side (x 173..215 y 56..70, x 168..215 y 71..85,
+    x 168..242 y 88..104; 43+48+75 = 166 px) - so it is drawn ONCE as a
+    166 px line, cut at x 43 and x 91 and pasted 3 px below each box top.
+    The card's (A) pill is repainted too: すます is wiped off it and "Close"
+    goes in the same white, leaving the badge alone. 6483 page pixels wiped,
+    654 kana pixels wiped in the boxes (565 drawn), 103 pill pixels wiped;
+    the palette is untouched.  The last of the twelve message lines reads
+    "is now unlocked !" (it was "is now open to play!", which overshot the
+    band), and the minigame card above it is spelled "Cappuccino Game" like
+    every other card.
+  * translated images/story mode/screens/04_sweets_get.png (tools/paint_sweets_get.py),
+    05_stage_clear.png (tools/paint_stage_clear.py) and 11_blow_hint.png
+    (tools/paint_blow_hint.py) - the three banner/mic-hint textures, drawn
+    with fonts/CherryBombOne-Regular.ttf in tools/lettering.py.  Retail
+    builds its words in layers (outline, body, an inner colour per glyph) at
+    4x and shrinks them back, so the layer widths and the antialias match the
+    DS art; the palettes are never rebuilt, only their own colours are used.
+    The two banners are tile atlases with no spare tiles (swapping their whole
+    lettering cannot reuse the retail tiles), so they go through --set-tiles.
+    THE BLOW HINT'S SECOND FRAME IS GONE: the tiny ね ("OK!") that followed the
+    line is no longer drawn - the bottom half of the texture is left as palette
+    0, so the hint reads just "Blow, blow" and nothing else appears.
+  * build/hud (tools/paint_score_label.py) - pinball/score/score.tex, the sheet
+    the game blits over the play field: a medal, a head, the word スコア, another
+    head, and "0123456789 x  1UP" underneath.  Only the word is repainted, and
+    it must stay inside the kana's own slot: x 63..94, y 0..15 (32x16).  The
+    game blits that slot as a fixed sprite, so a wider word loses its first
+    letters off the left edge of the screen - an earlier 36-px "SCORE" placed
+    at x 59 read as "CORE" in play.  The English is therefore "SCORE" in Comic
+    Neue Bold, 31x9 with its ring, placed at x 64, y 4: white outline, orange
+    #F7BD7B body.  The blue ring the kana carried inside that outline does not
+    fit at this width and is dropped - two layers still read, and the white
+    ring is what keeps the word visible against the green play field.  A plain
+    texture, so the patch is a straight --set: same 128x32 size, same palette
+    bytes.
+  * build/story_cards (tools/paint_story_cards.py) - the five story screens,
+    described in THE FIVE STORY SCREENS above.  The script refuses to write a
+    picture that needs more tiles than the retail atlas holds, which is the
+    check that keeps this build from repeating the SELECT bug.
+  * build/pause (tools/paint_pause_menu.py) - the two pause menus, the only
+    in-game text that was still Japanese. pinball/pause/pausemenu.tex is the
+    plate SELECT raises in a stage (ポーズ banner, つづける / おわる) and
+    pinball/pause/continuemenu.tex is the "return to the menu?" prompt
+    (つづける？ / はい / いいえ). Each picture holds two styles of the same two
+    options - the blue words on the white plate, and an orange copy on the
+    little card at the bottom left, which marks the highlighted line - plus
+    the title banner. The script assembles each picture from the retail .tex
+    and .ctb and repaints nine text boxes on it: it wipes the box back to the
+    plate white (the boxes sit inside the white plate, so no ornament is
+    touched) and draws the English in Comic Neue Bold at the largest size that
+    fits the box, in the retail colours - the banner yellow #F7EF29, the plate
+    blue #639CC6, the card orange #EFBD7B - with the text centred where the
+    kana was. Nothing is antialiased (the art is 1-bit) and no colour outside
+    the retail palette is used. The pauses are only possible within the
+    retail atlases because the English sits in the same boxes as the kana:
+    the result needs 323 of 352 and 260 of 304 tiles, so --set-tiles has room
+    and nothing grows. CONTINUE is the longest word at 72 px - it still fits
+    the plate, which is 100 px wide inside the garland.
+
+    the five screens repainted from scratch whose new art needs more 8x8 tiles
+    than the retail atlas holds, because a repaint cannot reuse the retail
+    tiles (the retail artist packed the art far harder): ev_tutorial 576 tiles
+    against 336, ev_st0001rule 472/256, ev_st0001start 448/320, ev_scoremenu
+    228/64, ev_nurieunlock 235/64. The picture is cut into fresh tiles,
+    identical blocks share one, and the atlas is made TALLER - same 128 width,
+    so old tile numbers keep their meaning - until they fit: 128x288, 128x240,
+    128x224, 128x120, 128x120. The .tex header's width, height and pixel-data
+    size are rewritten and the palette bytes copied unchanged. A texture that
+    grows goes into the free space at the end of the ROM with its FAT entry
+    repointed (nothing else moves), the .ctb is rewritten to the new tile
+    numbers, and the unused tail of each atlas keeps its retail art.
+
+  * translated images/story mode/screens/10_stage_names.png (tools/paint_stage_names.py) -
+    menu/hb_03.tex, the stage-name word bank.  Not a screenshot: 19 names, one
+    per 16-px row, in two columns (12 left, 7 right), and the engine blits one
+    row at a time.  The retail kana are centred on x 47.5 (left) and x 152
+    (right); every row's ink lives inside its own 16-px strip.  The English
+    keeps the style of the hand repaints of menu/ds_03.tex (whose left column
+    is the same list): Cherry Bomb One (fonts/CherryBombOne-Regular.ttf, the
+    font used in IbisPaint, 12 px), white fill, 1 px outline in the texture's
+    own ink #639CC6 - the nearest palette entry to the #6E9CB3 of the hand
+    lettering.  Each line is centred in its column and its row is cleared
+    first, so the script is idempotent and always starts from the retail kana.
+    Only the six colours already in the texture are used, palette 0 (the pink
+    page) is never painted over, and the palette bytes are untouched.  Result:
+    12756 retail px wiped, 9975 painted, every changed pixel inside its row.
+
+  Result: 16777216 bytes, title "ENGLISH DEMO",
+  sha256 033dbf9d9386ad0554f7a48f234fac44e3c6cb7fefe3d91394ce0adee170e10c.
+  Checked byte by byte against the retail ROM: 230 of its 923 files differ - the
+  187 patched textures and their 43 rewritten cell banks (ev_sweetsget,
+  ev_stageclear, pausemenu, continuemenu, ev_tutorial, ev_st0001rule,
+  ev_st0001start, ev_scoremenu, ev_nurieunlock, and ev_st0002..st0010 and
+  ev_st0101..st0108 in both their rule and start form, .ctb) - plus the 12-byte
+  title and the 2-byte header CRC, which are the only header bytes that
+  changed.
+  NO file changes size: every patched texture is exactly as large as it is in
+  the retail ROM, so nothing was moved or repointed and the FAT is untouched.
+  Each repainted texture keeps its retail palette byte for byte; the two pause
+  menus, the two banners, the five story screens and the 34 stage cards were
+  reassembled from the
+  finished ROM and compared to their source PNGs after the usual palette snap:
+  0 mismatched pixels each.
+
+  THE 27 HAND-LETTERED EASY PAGES (fg_00, fg_00__, hb_00, hb_01, nm_00,
+  nu_01, nu_03, sa_00, sl_00..sl_04, ss_00, st_10 and the eleven story pages
+  sp_st01..sp_st10_22) go in through plain --set from the finished PNGs kept in
+  TRANSLATION_TODO/easy/<folder>/. All 27 are 256x192 like their textures, so
+  none of them grows and no cell bank is touched.  Each was re-encoded from the
+  retail texture and compared byte for byte with the build: 27 of 27 identical.
+  The decoded pictures were also compared with the source PNGs; the story pages
+  are 16-colour, so their antialiasing snaps to the page palette (up to ~30 per
+  channel on the softest edge pixels, readable at DS size), while the 8bpp
+  cards keep their art and differ only by the usual 5-bit palette rounding.
+  Nothing here has been run in an emulator, so the SELECT pause plate and the
+  five story screens being drawn correctly is still for the next play test to
+  confirm.
+
+  THE SAVE-SCREEN KANA (solved) - there were TWO sources, both now gone:
+
+  1. the save rows. The blue kana were never drawn by a text bank - the rows
+     use the retail bottom-left sprite of menu/ds_03.tex, the word
+     "hajime kara" at sheet x 16..76, y 240..255. The engine blits it into
+     the right half of all three rows from a BG tilemap it builds in VRAM
+     (char base 0x11000 = ds_03, 8bpp, atlas tiles 962..973 and 994..1005,
+     three lines 6 tile rows apart). tools/fix_word_atlas.py repaints that
+     sprite as NEW GAME, and now draws it at y 240..251 so the window does
+     not cut the cap row.
+
+  2. the "Choose a save" placard. This was the ghost that survived every
+     earlier fix. The placard is not only menu/ds_01.tex: a second BG
+     (tilemap at VRAM 0x1800, char base 0x11000) draws the placard's two
+     end-caps from menu/ds_03.tex - the 64x32 block at sheet (176,160),
+     atlas tiles 662..765, split into two 32x32 halves and placed at the
+     ends of the plate. That block still carried the retail kana stroke
+     that sat between the wings (it is the tail of the old
+     "shiori o erande ne" line). Over the wide kana placard it blended in;
+     over the narrower English text it showed as a blue bar at each end,
+     which reads as leftover kana. tools/fix_word_atlas.py now clears
+     sheet x 204..211, y 171..183 to the plate white, keeping the wings.
+
+  HOW IT WAS PROVEN (savestate "English Demo.ml1", melonDS .ml1): the GPU
+  section carries 0xA4000 bytes of VRAM after a 24-byte header. ds_01 sits
+  at VRAM 0x5000 and ds_03 at 0x11000, both byte-identical to this build's
+  textures. The save screen is two BGs: tilemap at 0x1000 (identity map,
+  char base 0x5000) showing ds_01, and tilemap at 0x1800 (char base
+  0x11000) showing the ds_03 sprites - the two placard end-caps and the
+  three NEW GAME labels. Rebuilding that pair from the ROM's textures
+  reproduces the on-screen placard, bars included, and with this build it
+  reproduces it without the bars (see build/savestate/).
+
+  THE PLACARD END-CAPS: the save screen's BG1 layer draws the plate's two
+  end-caps out of ds_03 as well - the 64x32 blocks in the x 176..239 column
+  at (176,160) and (176,192).  That column holds TWO animation frames of the
+  wing pair, and each frame carries a kana stroke (the tail of the old
+  しおりをえらんでね line) inside its little plate
+  rectangle.  Clearing only the first frame left the second one free to pop
+  in whenever the wings flapped, which is why the bars kept coming back.
+  Both plate interiors are now painted white: x 202..213 y 168..186 and
+  x 203..212 y 201..220.  No kana pixel of colour (99,156,198) remains
+  anywhere in that column.
+
+  BUILD AFTER THE FIX: the only texture that changed is menu/ds_03.tex, and
+  inside it only three areas: those two end-cap interiors and the label box,
+  x 17..110 y 240..254 (NEW GAME at 18 px inside the real window). Every
+  other texture is byte-identical to the previous build.
