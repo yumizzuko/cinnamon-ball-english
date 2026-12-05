@@ -1,14 +1,14 @@
-# 🩵 Cinnamoroll - Cinnamon Ball — English fan translation 🩵
+# 🍪 Cinnamoroll - Cinnamon Ball: Kurukuru Sweets / シナモロール くるくるスイーツパラダイス — English fan translation 🍪 #
 
-An English translation of **Cinnamoroll - Cinnamon Ball: Kurukuru Sweets
-Paradise** (シナモロール くるくるスイーツパラダイス), a Japan-only DS game. It is
+an English translation of **Cinnamoroll - Cinnamon Ball: Kurukuru Sweets
+Paradise** (シナモロール くるくるスイーツパラダイス), a Japan-only DS game. it is
 delivered as an **xdelta patch** that you apply to your own copy of the retail
-Japanese ROM.
+Japanese ROM ! ˚ ༘ ೀ⋆🍪｡˚
 
 > This repository contains **no ROM data**. You need to supply the Japanese ROM
 > yourself. If you do not own a cartridge, we cannot help you obtain one.
 
-## how to patch the game
+## how to patch the game 🍪
 
 ```
 cinnamon_ball_english.xdelta     xdelta3 patch (494 KB)
@@ -36,29 +36,71 @@ cinnamon_ball_english.xdelta     xdelta3 patch (494 KB)
    the game still shows Japanese, the patch did not apply — see
    [PATCHING.md](PATCHING.md).
 
-## what is translated
+## what is translated 🍪
 
-Every screen a player reads, except the credits:
+every screen a player reads, except the credits:
 
-- **menus** — title prompt, main menu, story-mode bookmarks and save rows, the
+  | Area | State |
+|---|---|
+| **menus** — title prompt, main menu, story-mode bookmarks and save rows, the
   stage-select sheet, the difficulty words, the sweets album and all 100 sweet
   names, the colouring-book titles, the "coming soon" stage thumbnail, the
-  pause and continue menus, pills and buttons.
-- **story** — the opening and demo pages, the story pages for all ten stages
+  pause and continue menus, pills and buttons. | translated |
+| **story** — the opening and demo pages, the story pages for all ten stages
   (twelve pages in all), the stage names and the closing card (**THE END**).
 - **results** — the score page, the **HI-SCORE!** banner, the items & friends
-  card, the stage-clear and "got sweet!" banners.
-- **stages** — all 18 rule cards, the 18 stage-start cards, the tutorial card,
-  the two "help arrives" cards, the eight unlock cards, the GAME OVER card.
-- **in game** — the score strip, the score popup tag (**COMP!**), the
-  mini-game score card and its CLEAR label, the mic hint.
+  card, the stage-clear and "got sweet!" banners. | translated |
+| **results** — the score page, the **HI-SCORE!** banner, the items & friends
+  card, the stage-clear and "got sweet!" banners. | translated |
+| **in game** — the score strip, the score popup tag (**COMP!**), the
+  mini-game score card and its CLEAR label, the mic hint. | translated |
+| and probably other stuff | _still gotta figure it out_ |
 
-Deliberately **not** translated: the title logo stays in Japanese, and the
-credits pages are still being worked on. See [STATUS.md](STATUS.md).
+deliberately **not** translated: the title logo stays in Japanese, and the
+credits pages are still being worked on. see [STATUS.md](STATUS.md).
 
-## building it yourself
+## what isn't translated yet / known bugs (that i know of) 🍪
 
-Everything needed is in this repository — the build is reproducible from the
+| Area | State |
+| credits at the end of the game | in progress |
+
+## what remains and will remain unchanged 🍪
+
+some things are left Japanese on purpose — they are not bugs and they will not
+change in later releases:
+
+| Item | Why it stays |
+|---|---|
+| voice clips, music and sound effects | all audio is untouched: the Japanese voice clips, the background music and every jingle stay exactly as shipped |
+| the logo of the game | i just think its cuter that way lol |
+
+## help review the English ! 🍪
+
+this translation has not been checked by a native speaker, and it is **greatly
+encouraged** that a native or genuinely skilled Japanese speaker reads back
+through it. if a line sounds off, choppy or just unlike something a person
+would say, please open an issue or a pull request — both accuracy and the way
+the English reads are fair game, and the build verifies that a replacement still
+fits its box before it can be merged ! ໒꒰ྀིᵔ ᵕ ᵔ ꒱ྀི১
+
+## where the translation comes from 🍪
+
+the Japanese was read straight out of the game — the Shift-JIS strings in ARM9,
+the `commentNN.csv` friend messages and the text painted into the help pages —
+and translated by the AI agent from its own knowledge of Japanese. no
+machine-translation service, no pre-existing fan translation and no script dump
+from elsewhere was used, and no online dictionary was queried while writing it:
+the readings come from the model's trained language knowledge, with the game's
+own context (who is speaking, which screen, which kana are used) settling the
+ambiguous cases.
+
+that is also why the review call above matters. afterwards **I (yumizzuko)** went over
+the English: proof-reading, adjusting wording, repairing syntax and smoothing
+lines that read stiffly before they went into the build 🧸ྀི
+
+## building it yourself 🍪
+
+everything needed is in this repository — the build is reproducible from the
 retail Japanese ROM, which is *not* included.
 
 ```
@@ -73,16 +115,48 @@ hash of the resulting ROM. Read it top to bottom before changing anything —
 Requirements: Python 3 with Pillow, `ndspy`, and the retail ROM at the project
 root. The patch step itself is `tools/nds_repack.py`.
 
-## credits
+## credits 🍪
+
+**yumizzuko (me)** — also known as yamizzuko, yumi, yami and yamzz — project lead: text hunting, testing in melonDS, English editing
+and proof-reading (wording, syntax and a smoother read), translation decisions,
+and every graphical change. Each label, button, banner, stamp, member
+card and help page whose text is baked into the game's images was repainted by
+hand in **IbisPaint**.
+
+**Buffy, the Codebuff AI agent** — everything else: the reverse engineering, all
+of the code, the English text, the build and this documentation, written with
+free tools available online.
+
+the build stands on other people's work — ndspy, Pillow, xdelta3, dsd, Capstone,
+Python, melonDS and IbisPaint are credited with their authors and licenses in
+[`CREDITS.md`](CREDITS.md), together with the game's copyright notice.
 
 - *Cinnamoroll - Cinnamon Ball: Kurukuru Sweets Paradise* © SANRIO / Rocket
   Company. This is a non-commercial fan translation; the game belongs to them.
 - translation, redrawn art and tooling: **yumizzuko**.
 - fonts: **Comic Neue** (body) and **Cherry Bomb One** (banners, mode words),
   both SIL Open Font License.
-- thanks to the **ndspy** and **dsd** projects for the file format work.
 
-## licence
+## licence 🍪
 
-MIT for the translation work and the scripts — see [LICENSE](LICENSE).
-The game itself is not covered by it.
+Fan translation, non-commercial, no ROM included. MIT for the translation work and the scripts — see [LICENSE](LICENSE).
+the game itself is not covered by it.
+
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣰⣟⡿⢷⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣠⣤⣤⣤⣀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣦⡀⠀⠀⠀⠀⢀⣤⣴⠶⠞⠛⠛⠛⠛⠛⢻⡷⠚⢿⣿⣿⡟⠻⢷⣶⣤⣤⣤⣤⣤⣤⣶⠶⠟⠛⠋⠉⠉⠀⠈⠙⢿⣆⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢰⣟⢿⣿⣦⣤⣴⣾⡫⠓⠀⠀⠀⠀⠀⠀⠀⠀⠈⠻⣦⣴⡟⢻⡟⢷⣄⣾⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢿⡇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⡼⠟⣻⣿⢿⣓⠀⣸⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢋⣇⣈⣷⣦⡿⠅⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡇
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣤⣾⢿⣆⣴⡿⣿⠀⣿⠿⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣴⣿⡍⠉⠉⠋⢻⣄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣿⠃
+⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣤⡾⠟⠋⠀⠀⠛⠟⣼⣯⣴⡿⣀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢿⣿⡇⠀⠀⠀⠀⣿⣧⣄⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣠⣴⡾⠟⠁⠀
+⠀⠀⣠⣤⣶⠶⠶⠿⠛⠋⠁⠀⠀⠀⠀⠀⠀⣸⠏⠃⠀⠐⣿⣿⡇⠀⠀⢰⣄⣀⣤⣴⡿⠀⠀⠀⠈⠉⠈⠀⠀⠀⠀⣸⡇⠉⠙⠛⠻⠷⠶⠶⠶⠿⠛⠛⠋⠉⠁⠀⠀⠀⠀
+⢠⡾⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⠛⠛⠁⠀⠀⠀⠈⢷⡀⢸⡇⠀⠀⠀⠀⠀⠀⠀⠀⣀⣴⡟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⢾⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⣿⣆⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠳⠿⠀⠀⠀⢀⣀⣠⣤⣶⠾⠟⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠘⣷⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣴⠟⠋⠈⠻⣶⣄⣀⣀⣀⣀⣀⣀⣀⣠⣤⣤⣴⠶⠶⠟⡛⠛⢿⣏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠘⢿⣦⣄⡀⠀⠀⢀⣀⣤⣶⠿⠋⠁⠀⠀⠀⠀⠀⠉⠉⠛⢻⡿⠋⠉⠉⣽⡁⠀⠀⠀⠀⣴⡇⠀⠀⢿⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠈⠙⠛⠛⠛⠛⠋⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠃⠀⠀⠀⢹⣧⠀⠀⠀⢠⣿⠀⠀⢀⡘⣿⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣤⡾⠶⣦⣼⡏⠀⢿⣷⣄⣸⡟⠀⠀⠀⠈⢿⣦⣴⠿⠃⢹⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⡲⡄⠀⢹⡇⠄⠀⠈⠉⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣸⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠛⠿⠟⠛⣷⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠁⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢿⣄⣸⣶⣤⣤⣄⣀⣀⣀⣀⣤⣴⡾⠃⢠⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠻⠟⠃⠀⠈⠉⠉⠉⠉⠀⠈⠛⠿⠛⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
