@@ -1,0 +1,400 @@
+STORY MODE - WHAT IS TEXT, WHAT IS A PICTURE, AND HOW TO EDIT IT
+===================================================================
+
+Short answer: every word on these screens is a PICTURE.  The game has no
+text engine and no Latin/Japanese font for dialogue - each line was drawn
+into a texture by the artists, and the DS just blits the pixels.  The one
+exception is the score digits, which come from a digit-only atlas
+(menu/hb_02.tex and menu/ds_02.tex, "0123456789./"), so numbers need no
+translation at all.
+
+That means nothing here can be "translated as text": to translate a line you
+repaint the pixels of the picture that carries it.  All the pictures are in
+"translated images/story mode/screens/" as ordinary PNGs you can open in IbisPaint, edit and
+save back over the same file.
+
+
+THE ELEVEN PICTURES
+-------------------
+  file                        size      ROM asset                     kind
+  --------------------------  --------  ----------------------------  ----------
+  01_tutorial_card.png        256x192   pinball/event/ev_tutorial     tile atlas
+  02_rule_card_stage1.png     256x192   pinball/event/ev_st0001rule   tile atlas
+  03_stage_start_stage1.png   256x128   pinball/event/ev_st0001start  tile atlas
+  04_sweets_get.png           256x192   pinball/event/ev_sweetsget    tile atlas
+  05_stage_clear.png          256x160   pinball/event/ev_stageclear   tile atlas
+  06_score_page.png           256x192   menu/re_00                    plain texture
+  07_score_header.png         256x128   pinball/event/ev_scoremenu    tile atlas
+  08_new_coloring.png         256x128   pinball/event/ev_nurieunlock  tile atlas
+  09_unlock_messages.png      256x192   menu/re_unlock                plain texture
+  10_stage_names.png          256x192   menu/hb_03                    plain texture
+  11_blow_hint.png            128x64    pinball/effect/effect_foofoo  plain texture
+
+  "tile atlas" means the screen you see is a mosaic: a small 128-wide tile
+  sheet plus a cell map that says which tile goes where.  Those PNGs are the
+  ASSEMBLED picture, exactly the pixels the DS draws, and you edit them like
+  any other image - the tiles are repacked for you on import.
+
+  Every PNG above is the picture at 1:1.  It was verified by exporting it and
+  re-importing it unchanged: all eleven came back byte-identical to the ROM.
+  So what you paint is what the DS shows, pixel for pixel.
+
+
+RULES FOR PAINTING
+------------------
+  * The pink #F77384 in the empty areas is palette entry 0, the transparent
+    colour.  Never paint on it - leave it pink (it is not visible in game).
+  * 256 colours per texture.  A colour the palette lacks snaps to the
+    nearest entry, so stay close to colours already in the picture.
+  * Keep the canvas exactly the size it is.  No crop, no resize.
+  * Save as PNG (not JPEG).
+
+
+THE LINES, AND WHAT TO PUT THERE
+--------------------------------
+Japanese is transcribed from the screenshots; English is sized for the space.
+
+01_tutorial_card  - DONE  (title + 3 boxes + the (A) pill)
+  title  そうさせつめい (操作説明)  -> "How to play"
+  box L  シナモンが                -> "If Cinnamoroll"
+         ひだりのあなに            -> "falls in the left"
+         おちやつたら              -> "hole, hold up"
+         マイクにあてて            -> "the mic and"
+         ふーぅーしてね            -> "blow!"
+  box BL しボタンか                -> "Press L or the"
+         じゅうじボタン            -> "D-Pad to move"
+         をおすと                  -> "the left"
+         ひだりのほねが            -> "flipper"
+         うごくよ
+  box BR Ｒボタンか                -> "Press R or A/B/X/Y"
+         ＡＢＸＹボタン           -> "to move the"
+         をおすと                  -> "right flipper"
+         みぎのはねが
+         うごくよ
+  pill   Ａはすま                 -> "(A) NEXT"
+    Painted as a whole 256x192 picture.  The (A) pill is part of the card
+    art, so tools/paint_card_screens.py wipes its kana and drops the
+    translated letters in (see THE CARD PILL below); the build uses that
+    script's copy in build/story_screens/, not this file directly.
+
+02_rule_card_stage1  - DONE
+ ほし★をねらって                 -> "Aim for the stars"
+ スイーツ🍬をゲットしよう！       -> "and grab the sweets!"
+ ミルク🍼をゲットすれば           -> "Get the milk"
+ クリアだよ                       -> "to clear the stage!"
+ (★🍬🍼 are drawn sweets inside the sentence - keep the icons and fit the
+  words around them, or redraw the line without them.)
+  The (A) pill under the card is the same one as on 01, and
+  tools/paint_card_screens.py repaints it the same way.
+
+03_stage_start_stage1  - DONE  (banner + the START! word)
+ ステージ１　ぼくじょう          -> "STAGE 1  RANCH"
+ スタート！                       -> "START!"
+
+04_sweets_get  - DONE
+ スイーツゲット！                 -> "GOT SWEET!"
+    Painted in Cherry Bomb One, one colour per letter: the retail bubble
+    lettering's 2 px blue rim #00B5D6, its pale-yellow body #FFFFB5 and its
+    orange #FFB542 inside, on alternating letters.  The little sweet sprites
+    retail draws on top of the kana are part of the same pixels as the old
+    lettering, so they went with it - the banner now carries the words alone.
+
+05_stage_clear  - DONE
+ ステージクリア！                 -> "STAGE CLEAR!"
+    Painted in Cherry Bomb One in the retail layers: blue rim #4A84FF, white
+    body, and one inner colour per letter cycling pink #EF94C6, yellow
+    #E7E76B, lavender #A5BDFF (the order the eight kana used).  The screen
+    holds the same banner four times over on a 42 px pitch, so the English is
+    stamped into all four rows and they stay identical.
+
+06_score_page  - DONE  (labels on the score page)
+ スコア：                         -> "SCORE:"
+ そうけい                         -> "TOTAL"
+
+07_score_header  - DONE
+ スコア                           -> "SCORE"
+
+08_new_coloring  - DONE
+ あたらしいぬりえで               -> "You have unlocked"
+ あそべるようになったよ！         -> "a new coloring!"
+
+09_unlock_messages  (one line per row; the engine places each line)
+ あたらしいミニゲーム             -> "New minigame"
+ カプチーノゲーム                 -> "Cappuccino Game"
+ みるくゲーム                     -> "Milk Game"
+ シフォンゲーム                   -> "Chiffon Game"
+ エスプレッソゲーム               -> "Espresso Game"
+ モカゲーム                       -> "Mocha Game"
+ サッカー                         -> "Soccer"
+ もぐらたたき                     -> "Whack-a-Mole"
+ たからぼこ                       -> "Treasure Hunt"
+ が あそべるようになったよ！      -> "is now open to play!"
+ あたらしいぬりえで               -> "You have unlocked"
+ あそべるようになったよ！         -> "a new coloring!"
+ ゲットした / たアイテ / ムとフレンズ
+     -> the single printed line ゲットしたアイテムとフレンズ
+     -> "Items and friends you got"
+
+  NOTE: this texture is a word bank, not a screenshot.  The three segments
+  ゲットし / たアイテ / ムとフレンズ sit at the right edge and look clipped.
+  They are not: placed end to end they form the printed line
+  ゲットしたアイテムとフレンズ (13_items_card_text_reference.png rebuilds it
+  and joins cleanly).  That is the message on the "items and friends" result
+  card - see THE ITEMS AND FRIENDS CARD at the end of this file for the exact
+  boxes, the width budget and the build lines.
+
+10_stage_names  (stage-name word bank: full names, one per row)
+ ぼくじょう                       -> "Ranch"
+ カプチーノのいえ                 -> "Cappuccino's House"
+ もり                             -> "Forest"
+ としょかん                       -> "Library"
+ ガッコウ                         -> "School"
+ スキーじょう                     -> "Ski Resort"
+ マジックショップ                 -> "Magic Shop"
+ こうえん                         -> "Park"
+ おもちゃや                       -> "Toy Shop"
+ がいこく                         -> "Faraway Land"
+ カプチーノゲーム                 -> "Cappuccino Game"
+ モカゲーム                       -> "Mocha Game"
+ シフォンゲーム                   -> "Chiffon Game"
+ エスプレッソゲーム               -> "Espresso Game"
+ みるくゲーム                     -> "Milk Game"
+ サッカー                         -> "Soccer"
+ もぐらたたき                     -> "Whack-a-Mole"
+ たからぼこ                       -> "Treasure Hunt"
+ ??????                           -> keep as ??????
+
+11_blow_hint  - DONE  (two frames, the second is just ね)
+ ぷ～ぷ～して                     -> "Blow, blow"
+ ね                               -> "OK!"
+    Painted in Cherry Bomb One, keeping the retail layers: the lavender
+    #A5A5E7 halo outside, the blue #4A84FF line inside it and the white body.
+    The two frames stay in their own halves of the texture (top: ink y 3..28,
+    bottom: y 37..59).
+
+
+10_stage_names - DONE
+---------------------
+The word bank is painted.  tools/paint_stage_names.py decodes menu/hb_03.tex,
+clears each of the 19 row cells back to the pink page and draws the English
+name into it, so every row starts from retail and the script can be run again
+and again.  It loads the Cherry Bomb One font from
+fonts/CherryBombOne-Regular.ttf (the font used for the IbisPaint repaints;
+keep that file next to tools/), at 12 px, in the same style as the hand
+repaints of 04_word_atlas.png: white fill, 1 px outline in the texture's own
+ink #639CC6, centred in its column (x 47.5 left, x 152 right) and centred in
+its 16-px row.  The six colours already in the texture are the only ones
+used, palette entry 0 (the pink page) is never painted over, and the palette
+bytes do not change.
+
+The wording painted, which supersedes the suggestions in the list above:
+
+  left column          right column
+  1  Ranch             13 Chiffon Game
+  2  Capuccino House   14 Espresso Game
+  3  Forest            15 Milk Game
+  4  Library           16 Soccer
+  5  School            17 Whack-a-Mole
+  6  Ski Resort        18 Treasure Hunt
+  7  Magic Shop        19 ??????
+  8  Park
+  9  Toy Shop
+ 10  Faraway Land
+ 11  Capuccino Game
+ 12  Mocha Game
+
+Both names come from the wording you painted into 04_word_atlas.png, so the
+two screens that print this list agree with each other.  That sheet's first
+line used to read "My Dream"; it is "Ranch" now as well - the one-off script
+tools/rename_first_stage.py repainted that single line in the same style
+(one-off because that PNG is hand art, so the edit is not part of the build;
+it only touches x 8..104, y 0..15 and re-running it changes nothing).
+
+In the ROM: menu/hb_03.tex changes 12613 bytes, every changed pixel inside
+its own 16-px row, and its palette is byte-identical to retail.
+
+
+PUTTING EDITED PICTURES BACK
+----------------------------
+Save over the same file name in "translated images/story mode/screens/", then run the normal
+build with these lines added at the end (tile-atlas screens use --set-screen,
+plain textures use --set):
+
+  python tools/fix_pills.py
+  python tools/fix_buttons.py
+  python tools/fix_word_atlas.py
+  python tools/paint_card_screens.py
+  python tools/nds_repack.py --out "cinnamon_ball_english.nds" --title "ENGLISH DEMO"\
+      --set menu/hm_go_o.tex=build/pills_fixed/hm_go_o.png\
+      --set menu/hm_back_o.tex=build/pills_fixed/hm_back_o.png\
+      --set menu/hm_select_o.tex=build/pills_fixed/hm_select_o.png\
+      --set menu/hm_01.tex=build/buttons_fixed/04_buttons.png\
+      --set menu/ds_00.tex="translated images/01_board.png"\
+      --set menu/ds_01.tex="translated images/02_bookmark_rows.png"\
+      --set menu/ds_03.tex=build/word_atlas/04_word_atlas.png\
+      --set "menu/ti_03.tex=translated images/start_prompt.png"\
+      --set "menu/opening_txt0.tex=translated images/opening_txt0.png"\
+      --set "menu/demo_txt0.tex=translated images/demo_txt0.jpeg"\
+      --set-screen pinball/event/ev_tutorial.tex=build/story_screens/01_tutorial_card.png\
+      --set-screen pinball/event/ev_st0001rule.tex=build/story_screens/02_rule_card_stage1.png\
+      --set-screen pinball/event/ev_st0001start.tex="translated images/story mode/screens/03_stage_start_stage1.png"\
+      --set-tiles pinball/event/ev_sweetsget.tex="translated images/story mode/screens/04_sweets_get.png"\
+      --set-tiles pinball/event/ev_stageclear.tex="translated images/story mode/screens/05_stage_clear.png"\
+      --set menu/re_00.tex="translated images/story mode/screens/06_score_page.png"\
+      --set-screen pinball/event/ev_scoremenu.tex="translated images/story mode/screens/07_score_header.png"\
+      --set-screen pinball/event/ev_nurieunlock.tex="translated images/story mode/screens/08_new_coloring.png"\
+      --set menu/re_unlock.tex="translated images/story mode/screens/09_unlock_messages.png"\
+      --set menu/hb_03.tex="translated images/story mode/screens/10_stage_names.png"\
+      --set pinball/effect/effect_foofoo.tex="translated images/story mode/screens/11_blow_hint.png"
+
+  A picture you have not touched is reported "unchanged" and costs nothing,
+  so this whole list can stay in the build from now on.
+
+
+THE OTHER STAGES
+----------------
+Every stage has its own rule card and start banner in the same format:
+
+  pinball/event/ev_stNNNNrule.tex   + .ctb   rule card
+  pinball/event/ev_stNNNNstart.tex  + .ctb   stage banner + START!
+
+To pull all of them out at once:
+
+  python tools/extract_story_screens.py --all-stages
+
+That writes ev_st0001rule.png ... ev_st0108start.png into the same folder,
+each with its --set-cell line printed.  The first section's stage is
+st0001 (Ranch); the minigame/practice stages are st01xx.
+
+
+THE ITEMS AND FRIENDS CARD  (the card in screenshot 6)
+------------------------------------------------------
+No single texture holds this card together with its message: every NTEX in
+the ROM was decoded and scanned, and none contains the printed line as one
+whole piece.  The screen is composed at run time, so there is no single PNG of
+the card to paint.  Which parts you can edit depends on which ones are actually
+stored.  Only some of the pieces below are proven to be its art.
+
+PROVEN from ROM pixels (measured, and matched against the screenshot):
+
+  menu/re_unlock.tex    the message itself, as three segments
+                        -> 09_unlock_messages.png
+  menu/re_icon_s_o.tex  the ten blue item silhouettes: the same ten shapes,
+                        at the same size, as the ones on the card
+                        -> 12_items_card_icons.png
+  menu/hm_go_o.tex      the "(A) はすま" pill: a 40x16 sprite matching the pill
+                        at the card's bottom-right (already in BUILD.txt)
+
+LIKELY, BUT NOT PROVEN - guesses from how the art looks, not from anything that
+shows the engine using it here:
+
+  menu/re_00.tex        probably the page behind the card (pink striped wall
+                        with the window and trinkets on the sill)
+  menu/clear.tex        possibly the card body: a plain pure-white 256x192
+                        sheet and the only all-white texture in the ROM, but
+                        the white could as easily be flat colour from the
+                        engine or a patch cut out of some other page
+  the blue card border  NOT FOUND AT ALL.  No texture carries a rounded blue
+                        frame anywhere near the card's width (about 210 px);
+                        the widest stored frame of this style is 184 px, inside
+                        the pinball/event/ev_* cards.
+
+None of these carry text, so leaving them alone costs nothing: the only words
+on that screen are the three segments below.
+
+That message is stored as three segments cut into the right-hand pocket of
+menu/re_unlock.tex.  Laid end to end they reproduce the printed line
+exactly, which is why each one stops mid-word:
+
+  box (x0, y0, x1, y1)   reads          printed as
+  (173, 56, 215, 70)     -> ゲットし     (1st segment)
+  (168, 71, 215, 85)     -> たアイテ     (2nd segment)
+  (168, 88, 242, 104)    -> ムとフレンズ (3rd segment, ends the line)
+
+  printed on one line:  ゲットしたアイテムとフレンズ
+
+DONE - the whole sheet is painted.  09_unlock_messages.png carries the twelve
+unlock messages in Comic Neue, in the retail ink #639CC6 (palette 5) on the
+white page, and "Items and friends" in the three boxes.  The card line is
+drawn as ONE 166 px line and cut at x 43 and x 91, so the segments rejoin with
+no seam: Comic Neue 15 px, antialiased, 3 px below each box top.  No keyline
+was needed - the card behind the text is plain white.
+
+tools/paint_unlock_messages.py does the work, and it is the only thing that
+touches this texture now: the message lines are DRAWN, not just wiped, so a
+re-run reproduces the whole sheet.  Twelve lines, one per retail band:
+
+  New minigame / Capuccino Game / Milk Game / Chiffon Game / Espresso Game /
+  Mocha Game / Soccer / Whack-a-Mole / Treasure Hunt /
+  is now open to play! / You have unlocked / a new coloring!
+
+"Capuccino" is spelled the way the stage-name word bank already spells it
+(10_stage_names.png), so the two screens agree.  The card's (A) pill is
+repainted as well: the kana すます is wiped off it and "Close" drawn in the
+same white, leaving the badge alone.  Palette entry 0 is untouched, so the
+pink card edge and the page stay as retail.  Run it after
+extract_story_screens.py, which puts the Japanese back.
+
+One assumption still to check in game: the line is CENTRED inside the
+166 px band, so it starts 26 px in and ends 30 px short of the last box's
+right edge (the retail kana filled the whole band).  If it reads off-centre
+on screen, re-run with the ink nudged left or right - the band's position
+on screen is not known, only its length.
+
+13_items_card_text_reference.png is those three boxes joined back into the
+line the DS prints.  It is a measuring guide only, not an import target: the
+pixels you paint go into the three boxes inside 09_unlock_messages.png.  It is
+rebuilt from the retail ROM, so it keeps showing Japanese after you translate.
+
+Budget: the segments are 43 + 48 + 75 = 166 px for 14 kana, and the card's
+inside width measures about 200 px on the screenshot, so an English line up
+to roughly 190 px should fit.  "Items and friends" is 110 px wide at 15 px.
+If you ever repaint this by hand, draw the whole line on one 166 px strip
+first and cut it at x 43 / x 91 (see DONE above) - painting each box on its
+own never lines up.  Keep the texture's own palette and leave the page pink
+#F77384 (palette entry 0) alone.
+
+Build lines (re_unlock is already in the build; add the icons line if you
+repaint the silhouettes):
+
+  --set menu/re_unlock.tex="translated images/story mode/screens/09_unlock_messages.png"
+  --set menu/re_icon_s_o.tex="translated images/story mode/screens/12_items_card_icons.png"
+
+THE CARD PILL  (done)
+---------------------------
+The (A) pill on the tutorial card and on the rule card is not a menu pill: it
+is baked into those two cards' own tile atlases, pinball/event/ev_tutorial.tex
+(128x168, 8bpp, assembled at 256x192 by ev_tutorial.ctb) and
+pinball/event/ev_st0001rule.tex (128x128).  Nothing links them to
+menu/hm_go_o.tex, so translating the menu pills could never reach them - that
+is why they stayed Japanese.
+
+tools/paint_card_screens.py handles both.  It leaves the source PNGs alone,
+copies each card, wipes the kana out of the pill back to the pill's own body
+colour (321 and 322 px) and pastes the "NEXT" letters of the already
+translated pill (build/pills_fixed/hm_go_o.png, x 13..36, y 4..11) at
+x 209..232, ending on row 164.  The (A) badge is the game's and stays.  Its
+output goes to build/story_screens/.
+
+WHY THESE SCREENS GO THROUGH --set-screen
+-----------------------------------------
+A picture repainted from scratch cannot reuse the retail tiles: the retail
+artist packed its art far harder than a fresh paint does.  After the palette
+snap the five atlases need 576, 472, 448, 228 and 235 tiles, and have 336,
+256, 320, 64 and 64.  --set-screen cuts the picture into fresh 8x8 tiles, gives
+identical blocks one tile each, and grows the atlas TALLER (same 128 px width,
+so old tile numbers keep their meaning) until they all fit: 128x288, 128x240,
+128x224, 128x120, 128x120.  It rewrites the .tex header (width, height,
+pixel-data size), copies the palette bytes unchanged, stores a grown texture in
+the free space at the end of the ROM with its FAT entry repointed, and rewrites
+the .ctb to the new tile numbers.  The retail art stays in the unused tail of
+each atlas.
+
+06_score_page is a plain 256x192 texture (menu/re_00.tex) with no cell bank, so
+it goes through --set like the other full screens.
+
+Everything above is verified from the ROM only: each of the seven screen
+atlases reassembles from the finished ROM pixel for pixel to its source PNG,
+every palette is byte-identical to retail, and no FAT entry overlaps.  Whether
+the game accepts the grown atlases in VRAM has not been tested - no emulator
+has been run here.
