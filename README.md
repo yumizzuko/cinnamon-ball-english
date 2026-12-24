@@ -115,6 +115,9 @@ hash of the resulting ROM. Read it top to bottom before changing anything —
 Requirements: Python 3 with Pillow, `ndspy`, and the retail ROM at the project
 root. The patch step itself is `tools/nds_repack.py`.
 
+Before you push a change to GitHub, run the privacy check:
+`python tools/check_private.py` — see [CHECK.md](CHECK.md).
+
 ## credits 🍪
 
 **yumizzuko (me)** — also known as yamizzuko, yumi, yami and yamzz — project lead: playtesting in melonDS and reporting every screen that still looked wrong,

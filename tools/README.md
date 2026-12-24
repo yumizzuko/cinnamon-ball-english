@@ -58,6 +58,19 @@ Together they do what the last sweep did: list textures identical to retail,
 search the whole ROM for Shift-JIS kana, and render named textures into contact
 sheets for eyeballing.
 
+## Before you push — privacy check
+
+`check_private.py` scans the files tracked by git and the whole git history for
+private paths, email addresses, keys or tokens, and game files. Run it before
+every push:
+
+```bash
+python tools/check_private.py
+```
+
+It prints `OK` when the repository is clean, and exits with code 1 when it finds
+something. See `../CHECK.md` for the short guide.
+
 ## Removed
 
 | script | why |
