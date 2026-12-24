@@ -8,3 +8,6 @@ text=auto
 *.ttf binary
 *.xdelta binary
 *.nds binary
+
+# hook scripts must keep LF line endings on every system
+.githooks/pre-push text eol=lf
